@@ -228,6 +228,10 @@
     return `<span class="table-delta ${cls}">${sign}${val.toFixed(1)}%</span>`;
   }
 
+  function liveBadge(item) {
+    return item && item.isLive ? ` <span class="live-badge">CANLI</span>` : "";
+  }
+
   function renderPublicTable(containerEl, category, searchQuery, simResult) {
     if (!containerEl || !simResult) return;
     const q = String(searchQuery || "").trim().toLowerCase();
@@ -240,7 +244,7 @@
       rows = (simResult.governmentImpacts || []).map((g) => ({
         search: `${g.name} ${g.source}`.toLowerCase(),
         cells: [
-          `<strong>${g.name}</strong>`,
+          `<strong>${g.name}</strong>${liveBadge(g)}`,
           g.gdpRef,
           `${g.rateRef}<br><small class="muted-cell">Enflasyon: ${g.inflationRef} • İşsizlik: ${g.unemploymentRef}</small>`,
           `%${g.debtToGdp}`,
@@ -253,7 +257,7 @@
       rows = (simResult.marketImpacts || []).map((m) => ({
         search: `${m.name} ${m.category} ${m.region}`.toLowerCase(),
         cells: [
-          `<strong>${m.name}</strong>`,
+          `<strong>${m.name}</strong>${liveBadge(m)}`,
           m.category,
           m.region,
           m.refValue,
@@ -266,7 +270,7 @@
       rows = (simResult.fundImpacts || []).map((f) => ({
         search: `${f.name} ${f.focus}`.toLowerCase(),
         cells: [
-          `<strong>${f.name}</strong>`,
+          `<strong>${f.name}</strong>${liveBadge(f)}`,
           f.aumRef,
           f.focus,
           formatDeltaBadge(f.simDeltaPct),
@@ -278,7 +282,7 @@
       rows = (simResult.bankImpacts || []).map((b) => ({
         search: `${b.name} ${b.region}`.toLowerCase(),
         cells: [
-          `<strong>${b.name}</strong>`,
+          `<strong>${b.name}</strong>${liveBadge(b)}`,
           b.region,
           b.refMetric,
           formatDeltaBadge(b.simDeltaPct),
@@ -290,7 +294,7 @@
       rows = (simResult.companyImpacts || []).map((c) => ({
         search: `${c.name} ${c.sector}`.toLowerCase(),
         cells: [
-          `<strong>${c.name}</strong>`,
+          `<strong>${c.name}</strong>${liveBadge(c)}`,
           c.sector,
           c.refMetric,
           formatDeltaBadge(c.simDeltaPct),
