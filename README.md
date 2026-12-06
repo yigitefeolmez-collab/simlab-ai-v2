@@ -24,3 +24,13 @@
 ## Canlı Yayın
 
 - **GitHub Pages:** https://yigitefeolmez-collab.github.io/simlab-ai-v2/
+
+## Canlı (Anlık) Veri Akışları
+
+Platform hiçbir zorunlu API anahtarı gerektirmeden aşağıdaki canlı veri kaynaklarıyla beslenir:
+
+- **Döviz Kurları (Anlık):** `Frankfurter (ECB)` / `ExchangeRate-API` (`USD/TRY`, `EUR/TRY`, `EUR/USD`, `GBP`, `JPY`).
+- **Hükümet & Makro Verileri (Canlı):** **World Bank Open Data API** üzerinden Türkiye, ABD, Almanya, Çin, Japonya ve İngiltere için en son resmi GSYH, enflasyon, işsizlik ve nüfus verileri.
+- **Borsalar, Emtia, Bankalar & Şirketler (`data/live-market-data.json`):** `.github/workflows/update-live-data.yml` iş akışı her 6 saatte bir `scripts/fetch-live-markets.mjs` betiğini çalıştırarak BIST 100, S&P 500, NASDAQ 100, DAX, Nikkei, Altın, Brent, THYAO, KCHOL, ASELS, TUPRS, ISCTR, GARAN, AAPL, MSFT, NVDA, JPM, HSBC ve DB fiyatlarını otomatik günceller.
+- **Trafik Hava & Yerel Saat (Canlı):** **Open-Meteo API** üzerinden seçili şehrin gerçek yerel saati ve anlık hava durumu çekilerek şerit verimi ve tepki süresine yansıtılabilir (isteğe bağlı TomTom Traffic Flow API desteği dahil).
+- **Tarihsel Kaynak Özeti (Canlı):** **Türkçe Wikipedia REST API** üzerinden seçili tarihsel/kurumsal konunun anlık özeti ve kaynak bağlantısı gösterilir.
