@@ -1,15 +1,22 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SimLab AI v2 — Akıllı Trafik ve Toplu Taşıma Simülatörü</title>
-  <meta name="description" content="SimLab AI v2: Gerçek zamanlı kentsel trafik akışı, otonom araç etkisi, şerit verimliliği ve toplu taşıma optimizasyon platformu." />
+  <title>SimLab AI v2 — Yapay Zeka Tarihsel, Ekonomik &amp; Trafik Simülasyon Platformu</title>
+  <meta name="description" content="SimLab AI v2: Prompt tabanlı yapay zeka simülasyon botu, bilimsel/fiziksel gerçekçilik denetimi, kamuya açık piyasa ve devlet verileri, Google Haritalar tarzı harita ve canlı trafik simülatörü." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="src/presets.js"></script>
+  <script defer src="src/knowledge-base.js"></script>
+  <script defer src="src/macro-simulation.js"></script>
+  <script defer src="src/ai-bot.js"></script>
+  <script defer src="src/map-view.js"></script>
+  <script defer src="src/charts-tables.js"></script>
   <script defer src="src/simulation.js"></script>
   <script defer src="src/analytics.js"></script>
   <script defer src="src/ui.js"></script>
@@ -21,322 +28,474 @@
       <div class="brand-group">
         <div class="brand-logo" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M6 15.5C8.5 11.5 11.5 13 14 9.5C15.2 7.8 16.8 7 18 7" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="7" cy="15.5" r="1.6" fill="#34d399"/>
-            <circle cx="17.5" cy="7.5" r="1.6" fill="#22d3ee"/>
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M6.5 15.5C9 11.5 11.5 13 14 9.2C15.2 7.5 16.6 7 17.8 7" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round"/>
+            <circle cx="7" cy="15.5" r="1.7" fill="#188038"/>
+            <circle cx="17.5" cy="7.5" r="1.7" fill="#1a73e8"/>
           </svg>
         </div>
         <div>
           <div class="brand-title-row">
             <h1>SimLab AI <span class="version-tag">v2</span></h1>
-            <span class="module-badge" id="activeModuleBadge">Modül: Trafik</span>
+            <span class="module-badge" id="activeModuleBadge">Modül: Tarih &amp; Ekonomi AI</span>
           </div>
-          <p class="brand-sub">Gerçek Zamanlı Koridor &amp; Toplu Taşıma Telemetri Platformu</p>
+          <p class="brand-sub">Bilimsel Kısıtlı Yapay Zeka Simülatörü • Tarih, Ekonomi, Harita &amp; Trafik</p>
         </div>
       </div>
 
+      <nav class="main-tabs" role="tablist" aria-label="Ana sekmeler">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="ai">AI Simülatör</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="map">Harita</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="charts">Grafikler &amp; Tablolar</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="traffic">Trafik Modülü</button>
+      </nav>
+
       <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btnGeminiModal" title="Opsiyonel canlı Gemini API anahtarı">✨ <span id="geminiBtnLabel">Canlı AI (Opsiyonel)</span></button>
+        <button type="button" class="btn btn-ghost" id="btnThemeToggle" title="Açık / Koyu tema değiştir">🌙 Koyu Mod</button>
+        <button type="button" class="btn btn-secondary" id="btnImportJson">⬇ JSON İçe Aktar</button>
+        <button type="button" class="btn btn-secondary" id="btnExportJson">⬆ JSON İndir</button>
+        <button type="button" class="btn btn-ghost" id="btnCopyJson" title="Aktif JSON çıktısını kopyala">📋 Kopyala</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: AI SİMÜLATÖR -->
+    <section class="tab-panel active" id="tab-ai" role="tabpanel">
+      <!-- Prompt Command Card -->
+      <div class="panel prompt-card">
+        <div class="prompt-card-head">
+          <div>
+            <h2>Yapay Zeka Simülasyon Botu</h2>
+            <p class="panel-hint">Tarihsel, ekonomik, siyasi veya trafik senaryonuzu yazın; bot parametreleri ayarlayıp bilimsel/fiziksel gerçekçiliğini denetlesin.</p>
+          </div>
+          <span class="source-pill">TÜİK • TCMB • IMF • FRED • BIST • SEC/KAP Referanslı</span>
+        </div>
+
+        <div class="prompt-input-row">
+          <textarea
+            id="aiPromptInput"
+            class="prompt-textarea"
+            rows="2"
+            placeholder="Örn: Eğer Atatürk 1945 yılına kadar yaşasaydı neler olacağını söyle"
+          >Eğer Atatürk 1945 yılına kadar yaşasaydı neler olacağını söyle</textarea>
+          <button type="button" class="btn btn-primary btn-run-ai" id="btnRunAi">▶ Simüle Et</button>
+        </div>
+
+        <div class="prompt-chips">
+          <span class="chips-label">Örnek Senaryolar:</span>
+          <button type="button" class="chip-btn" data-prompt="Eğer Atatürk 1945 yılına kadar yaşasaydı neler olacağını söyle">Atatürk 1945'e Kadar Yaşasaydı</button>
+          <button type="button" class="chip-btn" data-prompt="Atatürk 1945'e kadar yaşayıp Türkiye II. Dünya Savaşına girseydi ve savunma harcaması %13 olsaydı ne olurdu?">Atatürk + II. Dünya Savaşı'na Giriş</button>
+          <button type="button" class="chip-btn" data-prompt="2026 yılında TCMB faizi %25'e düşerse BIST 100, enflasyon ve bankalar ne olur?">2026 TCMB Faiz %25 &amp; BIST</button>
+          <button type="button" class="chip-btn" data-prompt="2008 krizinde FED ve merkez bankaları faizi erken indirip bankaları kurtarsaydı ne olurdu?">2008 Küresel Kriz</button>
+          <button type="button" class="chip-btn" data-prompt="Sınırsız para basıp %0 enflasyonla %60 büyüyelim">İmkânsız Senaryo Testi</button>
+          <button type="button" class="chip-btn" data-prompt="İstanbul akşam trafiğinde %70 otonom araç ve 3 dk metrobüs olursa ne olur?">İstanbul Trafik (%70 Otonom)</button>
+        </div>
+      </div>
+
+      <!-- AI Workspace Grid -->
+      <div class="ai-grid">
+        <!-- Left: Macro Scenario & Parameter Sliders -->
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Tarihsel / Makro Baz Senaryo</h2>
+            </div>
+            <select id="macroScenarioSelect" class="select-input"></select>
+            <p class="field-desc" id="macroScenarioDesc"></p>
+            <p class="source-note" id="macroScenarioSource"></p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Simülasyon Parametreleri</h2>
+              <button type="button" class="btn-link" id="btnResetMacro">Varsayılana Dön</button>
+            </div>
+            <div id="macroSlidersContainer" class="macro-sliders"></div>
+          </section>
+        </aside>
+
+        <!-- Right: Plausibility Report + KPIs + AI Narrative -->
+        <div class="ai-main">
+          <!-- Scientific & Physical Plausibility Card -->
+          <article class="panel plausibility-card" id="plausibilityCard">
+            <div class="plausibility-head">
+              <div>
+                <span class="eyebrow">BİLİMSEL VE FİZİKSEL GERÇEKÇİLİK DENETİMİ</span>
+                <div class="plausibility-title-row">
+                  <h2 id="plausibilityBadge">Koşullu / Olası Senaryo</h2>
+                  <span class="score-pill" id="plausibilityScore">66/100</span>
+                </div>
+              </div>
+              <div class="plausibility-quick-links">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnJumpMap">🗺 Haritada Gör</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnJumpCharts">📊 Grafikler &amp; Tablolar</button>
+              </div>
+            </div>
+            <div class="pillars-grid" id="plausibilityPillars"></div>
+          </article>
+
+          <!-- 6 Macro KPI Cards -->
+          <section class="kpi-grid" aria-label="Tarihsel ve Ekonomik Göstergeler">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Ort. Reel Büyüme</span>
+                <span class="kpi-dot dot-blue"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiGrowth">--</strong>
+                <span class="kpi-unit">%/yıl</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiHorizonLabel">Simülasyon ufku</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Dönem Sonu Kişi Başı GSYH</span>
+                <span class="kpi-dot dot-green"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiGdpPc">--</strong>
+                <span class="kpi-unit">USD</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiGdpPcChange">PPP bazlı değişim</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Enflasyon &amp; Borç</span>
+                <span class="kpi-dot dot-amber"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiInflation">--</strong>
+                <span class="kpi-unit">%</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiDebt">Kamu Borcu: --%</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Dönem Sonu Nüfus</span>
+                <span class="kpi-dot dot-blue"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiPop">--</strong>
+                <span class="kpi-unit">Milyon</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiUnemp">İşsizlik: --%</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Okuryazarlık / Beşeri</span>
+                <span class="kpi-dot dot-green"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiLiteracy">--</strong>
+                <span class="kpi-unit">%</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiHumanCap">Beşeri Sermaye: --/100</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Toplumsal İstikrar</span>
+                <span class="kpi-dot" id="mkpiStabDot"></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="mkpiStability">--</strong>
+                <span class="kpi-unit">/100</span>
+              </div>
+              <div class="kpi-foot"><span class="kpi-sub" id="mkpiMarketDelta">Endeks Etkisi: --%</span></div>
+            </article>
+          </section>
+
+          <!-- AI Narrative & Follow-ups -->
+          <article class="panel ai-response-card">
+            <div class="panel-header">
+              <h2>Yapay Zeka Senaryo Özeti &amp; Bulgular</h2>
+              <span class="panel-hint" id="aiModeTag">Yerel Bilimsel Motor</span>
+            </div>
+            <p class="ai-summary-text" id="aiSummaryText"></p>
+            <div id="aiGeminiExtra" class="ai-gemini-extra hidden"></div>
+            <ul class="ai-highlights" id="aiHighlightsList"></ul>
+            <div class="ai-applied-notes" id="aiAppliedNotes"></div>
+            <div class="ai-suggestions" id="aiSuggestionsBox"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HARİTA (GOOGLE MAPS TARZI) -->
+    <section class="tab-panel" id="tab-map" role="tabpanel">
+      <div class="map-shell panel">
+        <div class="map-toolbar">
+          <div class="map-layer-pills" role="group" aria-label="Harita katmanı seçimi">
+            <button type="button" class="layer-pill active" data-layer="economy">Ekonomi &amp; GSYH</button>
+            <button type="button" class="layer-pill" data-layer="demography">Demografi &amp; Beşeri</button>
+            <button type="button" class="layer-pill" data-layer="risk">Siyasi &amp; Jeopolitik Risk</button>
+            <button type="button" class="layer-pill" data-layer="markets">Piyasalar &amp; Finans Merkezleri</button>
+          </div>
+          <div class="map-focus-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnMapTurkey">Türkiye Odak</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnMapGlobal">Geniş / Küresel Odak</button>
+          </div>
+        </div>
+
+        <div class="map-workspace">
+          <div class="map-canvas-area">
+            <div id="leafletMap" class="leaflet-container-box"></div>
+            <canvas id="mapFallbackCanvas" class="map-fallback-canvas hidden" aria-label="Bölgesel simülasyon haritası"></canvas>
+          </div>
+          <aside class="map-drawer" id="mapRegionDrawer" aria-label="Seçili bölge detayı"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GRAFİKLER & TABLOLAR -->
+    <section class="tab-panel" id="tab-charts" role="tabpanel">
+      <div class="macro-charts-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Makroekonomik Yörünge</h2>
+              <span class="panel-hint">Reel GSYH Büyümesi (%) &amp; Enflasyon (%)</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="line-swatch line-blue"></i> Büyüme (%)</span>
+              <span class="legend-item"><i class="line-swatch line-amber"></i> Enflasyon (%)</span>
+            </div>
+          </div>
+          <div class="macro-chart-wrap"><canvas id="macroEconCanvas"></canvas></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Demografi &amp; Sosyolojik Gelişim</h2>
+              <span class="panel-hint">Nüfus (Milyon) &amp; Beşeri Sermaye Endeksi (0–100)</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="line-swatch line-green"></i> Nüfus (M)</span>
+              <span class="legend-item"><i class="line-swatch line-purple"></i> Beşeri Sermaye</span>
+            </div>
+          </div>
+          <div class="macro-chart-wrap"><canvas id="macroDemoCanvas"></canvas></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Piyasa, Banka &amp; Şirket Etki Dağılımı</h2>
+              <span class="panel-hint">Simülasyon parametrelerine göre tahmini etki (%)</span>
+            </div>
+          </div>
+          <div class="macro-chart-wrap"><canvas id="macroMarketCanvas"></canvas></div>
+        </article>
+      </div>
+
+      <!-- Filterable Public Data & Live Impact Tables -->
+      <article class="panel tables-panel">
+        <div class="tables-head">
+          <div class="table-tabs" role="tablist">
+            <button type="button" class="table-tab active" data-tcat="governments">Hükümetler &amp; Merkez Bankaları</button>
+            <button type="button" class="table-tab" data-tcat="markets">Borsalar &amp; Emtia</button>
+            <button type="button" class="table-tab" data-tcat="funds">Fonlar</button>
+            <button type="button" class="table-tab" data-tcat="banks">Bankalar</button>
+            <button type="button" class="table-tab" data-tcat="companies">Şirketler</button>
+          </div>
+          <input type="search" id="tableSearchInput" class="search-input" placeholder="Kurum, borsa veya sektör ara..." />
+        </div>
+        <div class="table-scroll" id="publicDataTableWrap"></div>
+      </article>
+    </section>
+
+    <!-- TAB 4: TRAFİK MODÜLÜ (TAM GERİYE DÖNÜK UYUMLU) -->
+    <section class="tab-panel" id="tab-traffic" role="tabpanel">
+      <div class="traffic-topbar panel">
         <div class="control-cluster" role="group" aria-label="Simülasyon oynatma kontrolleri">
           <button type="button" class="btn btn-primary" id="btnPlayPause" title="Oynat / Duraklat (Boşluk)">
             <span id="playPauseIcon">⏸</span>
             <span id="playPauseText">Duraklat</span>
           </button>
-          <button type="button" class="btn btn-ghost" id="btnReset" title="Simülasyonu sıfırla">
-            ↺ Sıfırla
-          </button>
+          <button type="button" class="btn btn-ghost" id="btnReset">↺ Sıfırla</button>
           <div class="speed-group" aria-label="Simülasyon hızı">
             <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
             <button type="button" class="speed-btn active" data-speed="1">1×</button>
             <button type="button" class="speed-btn" data-speed="2">2×</button>
           </div>
         </div>
-
         <div class="control-cluster">
-          <button type="button" class="btn btn-ghost" id="btnBaseline" title="Mevcut KPI değerlerini baz senaryo olarak kaydet">
-            📌 <span id="baselineBtnText">Baz Kaydet</span>
-          </button>
+          <button type="button" class="btn btn-ghost" id="btnBaseline">📌 <span id="baselineBtnText">Baz Kaydet</span></button>
           <span class="baseline-pill hidden" id="baselineBadge"></span>
         </div>
-
-        <div class="control-cluster">
-          <button type="button" class="btn btn-secondary" id="btnImportJson">⬇ JSON İçe Aktar</button>
-          <button type="button" class="btn btn-secondary" id="btnExportJson">⬆ JSON İndir</button>
-          <button type="button" class="btn btn-ghost" id="btnCopyJson" title="JSON çıktısını panoya kopyala">📋 Kopyala</button>
-        </div>
       </div>
-    </header>
 
-    <!-- Main Layout -->
-    <div class="workspace-grid">
-      <!-- Left Parameter Sidebar -->
-      <aside class="sidebar" aria-label="Simülasyon Parametreleri">
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Hazır Senaryolar</h2>
-            <span class="panel-hint">Tek tıkla yükle</span>
-          </div>
-          <div class="scenario-list" id="scenarioList"></div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Şehir &amp; Zaman Dilimi</h2>
-          </div>
-
-          <div class="field-group">
-            <label for="selectCity">Şehir Profili <code class="key-tag">city</code></label>
-            <select id="selectCity" class="select-input">
-              <option value="istanbul">İstanbul</option>
-              <option value="ankara">Ankara</option>
-              <option value="izmir">İzmir</option>
-              <option value="bursa">Bursa</option>
-              <option value="antalya">Antalya</option>
-            </select>
-            <p class="field-desc" id="cityDesc"></p>
-          </div>
-
-          <div class="field-group">
-            <span class="field-label">Zaman Dilimi <code class="key-tag">timeSlot</code></span>
-            <div class="segmented-grid" id="timeSlotGroup" role="group" aria-label="Zaman dilimi seçimi">
-              <button type="button" class="time-btn" data-timeslot="sabah">Sabah</button>
-              <button type="button" class="time-btn" data-timeslot="ogle">Öğle</button>
-              <button type="button" class="time-btn active" data-timeslot="aksam">Akşam</button>
-              <button type="button" class="time-btn" data-timeslot="gece">Gece</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Trafik &amp; Sürücü Modeli</h2>
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeAracSayisi">Araç Sayısı <code class="key-tag">aracSayisi</code></label>
-              <span class="slider-val" id="valAracSayisi">46 araç</span>
-            </div>
-            <input type="range" id="rangeAracSayisi" min="10" max="120" step="1" value="46" />
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeTepkiSuresi">Tepki Süresi <code class="key-tag">tepkiSuresi</code></label>
-              <span class="slider-val" id="valTepkiSuresi">680 ms</span>
-            </div>
-            <input type="range" id="rangeTepkiSuresi" min="200" max="1500" step="10" value="680" />
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeOtonomOran">Otonom Oran <code class="key-tag">otonomOran</code></label>
-              <span class="slider-val accent-cyan" id="valOtonomOran">%15</span>
-            </div>
-            <input type="range" id="rangeOtonomOran" min="0" max="100" step="1" value="15" />
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeHizLimiti">Hız Limiti <code class="key-tag">hizLimiti</code></label>
-              <span class="slider-val" id="valHizLimiti">80 km/s</span>
-            </div>
-            <input type="range" id="rangeHizLimiti" min="30" max="130" step="5" value="80" />
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeLaneEff">Şerit Verimliliği <code class="key-tag">laneEff</code></label>
-              <span class="slider-val" id="valLaneEff">%72</span>
-            </div>
-            <input type="range" id="rangeLaneEff" min="40" max="100" step="1" value="72" />
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Toplu Taşıma (Metrobüs / BRT)</h2>
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeHeadway">Sefer Aralığı <code class="key-tag">headway</code></label>
-              <span class="slider-val accent-emerald" id="valHeadway">6 dk</span>
-            </div>
-            <input type="range" id="rangeHeadway" min="2" max="20" step="1" value="6" />
-          </div>
-
-          <div class="slider-item">
-            <div class="slider-top">
-              <label for="rangeFare">Biniş Ücreti <code class="key-tag">fare</code></label>
-              <span class="slider-val" id="valFare">22 TL</span>
-            </div>
-            <input type="range" id="rangeFare" min="5" max="60" step="1" value="22" />
-          </div>
-        </section>
-      </aside>
-
-      <!-- Main Telemetry & Canvas Area -->
-      <main class="main-content">
-        <!-- 6 KPI Cards -->
-        <section class="kpi-grid" aria-label="Temel Performans Göstergeleri">
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Ortalama Hız</span>
-              <span class="kpi-dot" id="dotAvgSpeed"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiAvgSpeed">--</strong>
-              <span class="kpi-unit">km/s</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub" id="subAvgSpeed">Serbest akışa göre</span>
-              <span class="delta-badge hidden" id="deltaAvgSpeed"></span>
-            </div>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Tıkanıklık</span>
-              <span class="kpi-dot" id="dotCongestion"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiCongestion">--</strong>
-              <span class="kpi-unit">%</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub" id="subCongestion">Koridor yoğunluğu</span>
-              <span class="delta-badge hidden" id="deltaCongestion"></span>
-            </div>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Koridor Akışı</span>
-              <span class="kpi-dot dot-cyan"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiThroughput">--</strong>
-              <span class="kpi-unit">araç/sa</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub">Anlık geçiş kapasitesi</span>
-              <span class="delta-badge hidden" id="deltaThroughput"></span>
-            </div>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">Toplu Taşıma Payı</span>
-              <span class="kpi-dot dot-emerald"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiTransitShare">--</strong>
-              <span class="kpi-unit">%</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub" id="subTransitShare">Metrobüs mod tercihi</span>
-              <span class="delta-badge hidden" id="deltaTransitShare"></span>
-            </div>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">10 km Seyahat Süresi</span>
-              <span class="kpi-dot" id="dotTravelTime"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiTravelTime">--</strong>
-              <span class="kpi-unit">dk</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub">Tahmini koridor geçişi</span>
-              <span class="delta-badge hidden" id="deltaTravelTime"></span>
-            </div>
-          </article>
-
-          <article class="kpi-card">
-            <div class="kpi-head">
-              <span class="kpi-label">CO₂ &amp; Güvenlik</span>
-              <span class="kpi-dot" id="dotSafety"></span>
-            </div>
-            <div class="kpi-value-row">
-              <strong class="kpi-value" id="kpiCo2">--</strong>
-              <span class="kpi-unit">g/km</span>
-            </div>
-            <div class="kpi-foot">
-              <span class="kpi-sub">Güvenlik: <strong id="kpiSafetyScore">--</strong>/100</span>
-              <span class="delta-badge hidden" id="deltaCo2"></span>
-            </div>
-          </article>
-        </section>
-
-        <!-- Live 2D Simulation Viewport -->
-        <section class="panel sim-panel">
-          <div class="sim-header">
-            <div>
-              <h2>Canlı 1000m Koridor Simülasyonu</h2>
-              <p class="panel-hint" id="simSubtitle">İstanbul • Akşam Pik Saati • 3 Genel Şerit + 1 Ayrılmış Metrobüs Hattı</p>
-            </div>
-            <div class="legend-bar">
-              <span class="legend-item"><i class="swatch swatch-human"></i> İnsan Sürücü</span>
-              <span class="legend-item"><i class="swatch swatch-auto"></i> Otonom Araç</span>
-              <span class="legend-item"><i class="swatch swatch-bus"></i> Metrobüs / BRT</span>
-              <span class="legend-item"><i class="swatch swatch-brake"></i> Fren Dalgası</span>
-              <span class="legend-item"><i class="swatch swatch-bottleneck"></i> Darboğaz</span>
-            </div>
-          </div>
-
-          <div class="sim-canvas-wrap">
-            <canvas id="simCanvas" aria-label="Canlı 2D trafik simülasyonu"></canvas>
-            <div class="canvas-overlay">
-              <span class="overlay-chip" id="overlaySimTime">Süre: 00:00</span>
-              <span class="overlay-chip" id="overlayBusInfo">Metrobüs: 2 hat • Bekleyen: 0</span>
-              <span class="overlay-chip" id="overlayBrakeWaves">Fren Dalgası: 0 araç</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- Bottom Analytics & Insights Grid -->
-        <section class="bottom-grid">
-          <article class="panel chart-panel">
+      <div class="workspace-grid">
+        <aside class="sidebar" aria-label="Trafik Parametreleri">
+          <section class="panel">
             <div class="panel-header">
-              <div>
-                <h2>Canlı Telemetri Zaman Serisi</h2>
-                <span class="panel-hint">Son 60 örnek • Ortalama Hız (km/s) &amp; Tıkanıklık (%)</span>
-              </div>
-              <div class="chart-legend">
-                <span class="legend-item"><i class="line-swatch line-cyan"></i> Hız (km/s)</span>
-                <span class="legend-item"><i class="line-swatch line-amber"></i> Tıkanıklık (%)</span>
-              </div>
+              <h2>Hazır Trafik Senaryoları</h2>
+              <span class="panel-hint">Tek tıkla yükle</span>
             </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chartCanvas" aria-label="Canlı hız ve tıkanıklık grafiği"></canvas>
-            </div>
-          </article>
+            <div class="scenario-list" id="scenarioList"></div>
+          </section>
 
-          <article class="panel insights-panel">
-            <div class="panel-header">
-              <div>
-                <h2>SimLab AI Analiz &amp; Öneriler</h2>
-                <span class="panel-hint">Parametrelere göre dinamik değerlendirme</span>
+          <section class="panel">
+            <div class="panel-header"><h2>Şehir &amp; Zaman Dilimi</h2></div>
+            <div class="field-group">
+              <label for="selectCity">Şehir Profili <code class="key-tag">city</code></label>
+              <select id="selectCity" class="select-input">
+                <option value="istanbul">İstanbul</option>
+                <option value="ankara">Ankara</option>
+                <option value="izmir">İzmir</option>
+                <option value="bursa">Bursa</option>
+                <option value="antalya">Antalya</option>
+              </select>
+              <p class="field-desc" id="cityDesc"></p>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Zaman Dilimi <code class="key-tag">timeSlot</code></span>
+              <div class="segmented-grid" id="timeSlotGroup" role="group">
+                <button type="button" class="time-btn" data-timeslot="sabah">Sabah</button>
+                <button type="button" class="time-btn" data-timeslot="ogle">Öğle</button>
+                <button type="button" class="time-btn active" data-timeslot="aksam">Akşam</button>
+                <button type="button" class="time-btn" data-timeslot="gece">Gece</button>
               </div>
             </div>
-            <div class="insights-list" id="insightsList"></div>
+          </section>
 
-            <div class="json-drawer">
-              <button type="button" class="json-toggle" id="jsonPreviewToggle" aria-expanded="false">
-                <span>Canlı Senaryo JSON Çıktısı</span>
-                <span id="jsonToggleArrow">▾ Göster</span>
-              </button>
-              <div class="json-preview-body hidden" id="jsonPreviewBody">
-                <pre><code id="jsonPreviewCode"></code></pre>
+          <section class="panel">
+            <div class="panel-header"><h2>Trafik &amp; Sürücü Modeli</h2></div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeAracSayisi">Araç Sayısı <code class="key-tag">aracSayisi</code></label><span class="slider-val" id="valAracSayisi">46 araç</span></div>
+              <input type="range" id="rangeAracSayisi" min="10" max="120" step="1" value="46" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeTepkiSuresi">Tepki Süresi <code class="key-tag">tepkiSuresi</code></label><span class="slider-val" id="valTepkiSuresi">680 ms</span></div>
+              <input type="range" id="rangeTepkiSuresi" min="200" max="1500" step="10" value="680" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeOtonomOran">Otonom Oran <code class="key-tag">otonomOran</code></label><span class="slider-val accent-blue" id="valOtonomOran">%15</span></div>
+              <input type="range" id="rangeOtonomOran" min="0" max="100" step="1" value="15" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeHizLimiti">Hız Limiti <code class="key-tag">hizLimiti</code></label><span class="slider-val" id="valHizLimiti">80 km/s</span></div>
+              <input type="range" id="rangeHizLimiti" min="30" max="130" step="5" value="80" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeLaneEff">Şerit Verimliliği <code class="key-tag">laneEff</code></label><span class="slider-val" id="valLaneEff">%72</span></div>
+              <input type="range" id="rangeLaneEff" min="40" max="100" step="1" value="72" />
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header"><h2>Toplu Taşıma (Metrobüs / BRT)</h2></div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeHeadway">Sefer Aralığı <code class="key-tag">headway</code></label><span class="slider-val accent-green" id="valHeadway">6 dk</span></div>
+              <input type="range" id="rangeHeadway" min="2" max="20" step="1" value="6" />
+            </div>
+            <div class="slider-item">
+              <div class="slider-top"><label for="rangeFare">Biniş Ücreti <code class="key-tag">fare</code></label><span class="slider-val" id="valFare">22 TL</span></div>
+              <input type="range" id="rangeFare" min="5" max="60" step="1" value="22" />
+            </div>
+          </section>
+        </aside>
+
+        <main class="main-content">
+          <section class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Ortalama Hız</span><span class="kpi-dot" id="dotAvgSpeed"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiAvgSpeed">--</strong><span class="kpi-unit">km/s</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Serbest akışa göre</span><span class="delta-badge hidden" id="deltaAvgSpeed"></span></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Tıkanıklık</span><span class="kpi-dot" id="dotCongestion"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiCongestion">--</strong><span class="kpi-unit">%</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Koridor yoğunluğu</span><span class="delta-badge hidden" id="deltaCongestion"></span></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Koridor Akışı</span><span class="kpi-dot dot-blue"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiThroughput">--</strong><span class="kpi-unit">araç/sa</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Anlık geçiş kapasitesi</span><span class="delta-badge hidden" id="deltaThroughput"></span></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">Toplu Taşıma Payı</span><span class="kpi-dot dot-green"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiTransitShare">--</strong><span class="kpi-unit">%</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Metrobüs mod tercihi</span><span class="delta-badge hidden" id="deltaTransitShare"></span></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">10 km Seyahat</span><span class="kpi-dot" id="dotTravelTime"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiTravelTime">--</strong><span class="kpi-unit">dk</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Tahmini geçiş süresi</span><span class="delta-badge hidden" id="deltaTravelTime"></span></div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head"><span class="kpi-label">CO₂ &amp; Güvenlik</span><span class="kpi-dot" id="dotSafety"></span></div>
+              <div class="kpi-value-row"><strong class="kpi-value" id="kpiCo2">--</strong><span class="kpi-unit">g/km</span></div>
+              <div class="kpi-foot"><span class="kpi-sub">Güvenlik: <strong id="kpiSafetyScore">--</strong>/100</span><span class="delta-badge hidden" id="deltaCo2"></span></div>
+            </article>
+          </section>
+
+          <section class="panel sim-panel">
+            <div class="sim-header">
+              <div>
+                <h2>Canlı 1000m Koridor Simülasyonu</h2>
+                <p class="panel-hint" id="simSubtitle">İstanbul • Akşam Pik Saati • 3 Genel Şerit + 1 Ayrılmış Metrobüs Hattı</p>
+              </div>
+              <div class="legend-bar">
+                <span class="legend-item"><i class="swatch swatch-human"></i> İnsan Sürücü</span>
+                <span class="legend-item"><i class="swatch swatch-auto"></i> Otonom Araç</span>
+                <span class="legend-item"><i class="swatch swatch-bus"></i> Metrobüs / BRT</span>
+                <span class="legend-item"><i class="swatch swatch-brake"></i> Fren Dalgası</span>
+                <span class="legend-item"><i class="swatch swatch-bottleneck"></i> Darboğaz</span>
               </div>
             </div>
-          </article>
-        </section>
-      </main>
-    </div>
+            <div class="sim-canvas-wrap">
+              <canvas id="simCanvas" aria-label="Canlı 2D trafik simülasyonu"></canvas>
+              <div class="canvas-overlay">
+                <span class="overlay-chip" id="overlaySimTime">Süre: 00:00</span>
+                <span class="overlay-chip" id="overlayBusInfo">Metrobüs: 2 araç • Bekleyen: 0</span>
+                <span class="overlay-chip" id="overlayBrakeWaves">Fren Dalgası: 0 araç</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="bottom-grid">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Canlı Telemetri Zaman Serisi</h2>
+                  <span class="panel-hint">Son 60 örnek • Ortalama Hız &amp; Tıkanıklık</span>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="line-swatch line-blue"></i> Hız (km/s)</span>
+                  <span class="legend-item"><i class="line-swatch line-amber"></i> Tıkanıklık (%)</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap"><canvas id="chartCanvas"></canvas></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Trafik AI Analiz &amp; Öneriler</h2>
+                  <span class="panel-hint">Parametrelere göre dinamik değerlendirme</span>
+                </div>
+              </div>
+              <div class="insights-list" id="insightsList"></div>
+              <div class="json-drawer">
+                <button type="button" class="json-toggle" id="jsonPreviewToggle" aria-expanded="false">
+                  <span>Canlı Senaryo JSON Çıktısı</span>
+                  <span id="jsonToggleArrow">▾ Göster</span>
+                </button>
+                <div class="json-preview-body hidden" id="jsonPreviewBody">
+                  <pre><code id="jsonPreviewCode"></code></pre>
+                </div>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </section>
   </div>
 
   <!-- Import JSON Modal -->
@@ -347,25 +506,15 @@
         <button type="button" class="icon-close" id="btnCloseModal" aria-label="Kapat">✕</button>
       </div>
       <p class="modal-desc">
-        Dışa aktardığınız SimLab AI v2 JSON verisini aşağıya yapıştırın veya bilgisayardan <code>.json</code> dosyası seçin.
+        <code>trafik</code> veya <code>tarih-ekonomi</code> modülüne ait JSON verisini yapıştırın ya da dosya seçin.
       </p>
-
       <div class="file-upload-row">
-        <label for="importFileInput" class="btn btn-secondary file-label">
-          📂 .json Dosyası Seç
-        </label>
+        <label for="importFileInput" class="btn btn-secondary">📂 .json Dosyası Seç</label>
         <input type="file" id="importFileInput" accept=".json,application/json" hidden />
         <span class="panel-hint" id="importFileName">Dosya seçilmedi</span>
       </div>
-
-      <textarea id="importTextarea" class="json-textarea" rows="12" spellcheck="false" placeholder='{
-  "platform": "SimLab AI v2",
-  "activeModule": "trafik",
-  "parameters": { ... }
-}'></textarea>
-
+      <textarea id="importTextarea" class="json-textarea" rows="11" spellcheck="false"></textarea>
       <div class="import-feedback hidden" id="importFeedback"></div>
-
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" id="btnCancelModal">İptal</button>
         <button type="button" class="btn btn-primary" id="btnApplyImport">Senaryoyu Uygula</button>
@@ -373,7 +522,24 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
+  <!-- Optional Live Gemini API Modal -->
+  <div class="modal-backdrop hidden" id="geminiModal" role="dialog" aria-modal="true" aria-labelledby="geminiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="geminiModalTitle">Canlı Gemini AI Bağlantısı (Opsiyonel)</h3>
+        <button type="button" class="icon-close" id="btnCloseGeminiModal" aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-desc">
+        Uygulama API anahtarı olmadan da yerel bilimsel motoruyla tam çalışır. İsterseniz kendi Gemini API anahtarınızı yalnızca bu tarayıcıya kaydederek yapay zeka anlatımını zenginleştirebilirsiniz.
+      </p>
+      <input type="password" id="geminiKeyInput" class="select-input" placeholder="AIza... (boş bırakıp kaydederseniz temizlenir)" />
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnCancelGeminiModal">Kapat</button>
+        <button type="button" class="btn btn-primary" id="btnSaveGeminiKey">Tarayıcıya Kaydet</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 </body>
 </html>
