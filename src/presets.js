@@ -229,6 +229,35 @@
         ? raw.parameters
         : raw;
 
+    const macroKeys = ["startYear", "kurumsalIstikrar", "egitimReformu", "politikaFaizi", "savunmaHarcamasi", "scenarioId"];
+    const isMacroPayload =
+      raw.activeModule === "tarih-ekonomi" ||
+      (!raw.activeModule && macroKeys.some((k) => k in sourceParams));
+
+    if (isMacroPayload) {
+      const normalizedMacro = SimLab.MacroSimulation
+        ? SimLab.MacroSimulation.normalizeMacroParams(sourceParams)
+        : { ...sourceParams };
+      const scenarioId =
+        typeof raw.scenarioId === "string"
+          ? raw.scenarioId
+          : typeof sourceParams.scenarioId === "string"
+          ? sourceParams.scenarioId
+          : "ataturk-1945";
+
+      return {
+        ok: true,
+        warnings: [],
+        payload: {
+          platform: typeof raw.platform === "string" && raw.platform.trim() ? raw.platform : "SimLab AI v2",
+          exportedAt: typeof raw.exportedAt === "string" ? raw.exportedAt : new Date().toISOString(),
+          activeModule: "tarih-ekonomi",
+          scenarioId,
+          parameters: normalizedMacro
+        }
+      };
+    }
+
     const numericKeys = ["aracSayisi", "tepkiSuresi", "otonomOran", "hizLimiti", "headway", "fare", "laneEff"];
     const hasAnyKnownKey =
       numericKeys.some((k) => k in sourceParams) || "city" in sourceParams || "timeSlot" in sourceParams;
@@ -236,14 +265,14 @@
     if (!hasAnyKnownKey) {
       return {
         ok: false,
-        error: "JSON içinde SimLab trafik parametreleri ('parameters.aracSayisi', 'city', vb.) bulunamadı."
+        error: "JSON içinde SimLab parametreleri ('trafik' veya 'tarih-ekonomi') bulunamadı."
       };
     }
 
     if (raw.activeModule && raw.activeModule !== "trafik") {
       return {
         ok: false,
-        error: `Desteklenmeyen modül: "${raw.activeModule}". Bu uygulama şu an yalnızca "trafik" modülünü destekler.`
+        error: `Desteklenmeyen modül: "${raw.activeModule}". Desteklenen modüller: "trafik", "tarih-ekonomi".`
       };
     }
 
@@ -286,7 +315,20 @@
     };
   }
 
-  function buildExportPayload(params, exportedAtOverride) {
+  function buildExportPayload(params, exportedAtOverride, moduleOverride, scenarioIdOverride) {
+    if (moduleOverride === "tarih-ekonomi") {
+      const normalizedMacro = SimLab.MacroSimulation
+        ? SimLab.MacroSimulation.normalizeMacroParams(params)
+        : { ...(params || {}) };
+      return {
+        platform: "SimLab AI v2",
+        exportedAt: exportedAtOverride || new Date().toISOString(),
+        activeModule: "tarih-ekonomi",
+        scenarioId: scenarioIdOverride || "ataturk-1945",
+        parameters: normalizedMacro
+      };
+    }
+
     const safe = { ...DEFAULT_JSON.parameters };
     const warnings = [];
     for (const key of Object.keys(PARAM_BOUNDS)) {
