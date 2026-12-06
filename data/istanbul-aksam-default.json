@@ -1,0 +1,16 @@
+{
+  "platform": "SimLab AI v2",
+  "exportedAt": "2026-12-05T21:26:52.396Z",
+  "activeModule": "trafik",
+  "parameters": {
+    "aracSayisi": 46,
+    "tepkiSuresi": 680,
+    "otonomOran": 15,
+    "hizLimiti": 80,
+    "city": "istanbul",
+    "timeSlot": "aksam",
+    "headway": 6,
+    "fare": 22,
+    "laneEff": 72
+  }
+}
