@@ -1,0 +1,246 @@
+{
+  "fetchedAt": "2026-12-06T19:12:25.103Z",
+  "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
+  "successCount": 22,
+  "totalSymbols": 22,
+  "quotes": {
+    "bist100": {
+      "symbol": "XU100.IS",
+      "price": 10922.46,
+      "prevClose": 10944.9,
+      "changePct": -0.21,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:10:11.000Z"
+    },
+    "sp500": {
+      "symbol": "^GSPC",
+      "price": 7297.07,
+      "prevClose": 7297.49,
+      "changePct": -0.01,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:45:25.000Z"
+    },
+    "nasdaq100": {
+      "symbol": "^NDX",
+      "price": 26895.39,
+      "prevClose": 26726.39,
+      "changePct": 0.63,
+      "currency": "USD",
+      "marketTime": "2026-12-04T22:15:59.000Z"
+    },
+    "dax": {
+      "symbol": "^GDAXI",
+      "price": 25917.05,
+      "prevClose": 25441.24,
+      "changePct": 1.87,
+      "currency": "EUR",
+      "marketTime": "2026-12-04T17:00:00.000Z"
+    },
+    "nikkei225": {
+      "symbol": "^N225",
+      "price": 59944.73,
+      "prevClose": 60070.75,
+      "changePct": -0.21,
+      "currency": "JPY",
+      "marketTime": "2026-12-04T06:45:03.000Z"
+    },
+    "gold": {
+      "symbol": "GC=F",
+      "price": 3783.3,
+      "prevClose": 3627.7,
+      "changePct": 4.29,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:59:58.000Z"
+    },
+    "brent": {
+      "symbol": "BZ=F",
+      "price": 91.63,
+      "prevClose": 94.79,
+      "changePct": -3.33,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:59:30.000Z"
+    },
+    "usdtry": {
+      "symbol": "USDTRY=X",
+      "price": 50.9681,
+      "prevClose": 50.7932,
+      "changePct": 0.34,
+      "currency": "TRY",
+      "marketTime": "2026-12-06T19:10:07.000Z"
+    },
+    "eurtry": {
+      "symbol": "EURTRY=X",
+      "price": 55.1352,
+      "prevClose": 55.5767,
+      "changePct": -0.79,
+      "currency": "TRY",
+      "marketTime": "2026-12-06T19:08:08.000Z"
+    },
+    "apple": {
+      "symbol": "AAPL",
+      "price": 345.87,
+      "prevClose": 358.54,
+      "changePct": -3.53,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:01.000Z"
+    },
+    "msft": {
+      "symbol": "MSFT",
+      "price": 450,
+      "prevClose": 492.85,
+      "changePct": -8.69,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:01.000Z"
+    },
+    "nvda": {
+      "symbol": "NVDA",
+      "price": 138.81,
+      "prevClose": 150.49,
+      "changePct": -7.76,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:01.000Z"
+    },
+    "aramco": {
+      "symbol": "2222.SR",
+      "price": 26.9,
+      "prevClose": 26.66,
+      "changePct": 0.9,
+      "currency": "SAR",
+      "marketTime": "2026-12-06T12:19:51.000Z"
+    },
+    "thy": {
+      "symbol": "THYAO.IS",
+      "price": 317.25,
+      "prevClose": 315.5,
+      "changePct": 0.55,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:09:58.000Z"
+    },
+    "kchol": {
+      "symbol": "KCHOL.IS",
+      "price": 188.5,
+      "prevClose": 191,
+      "changePct": -1.31,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:09:49.000Z"
+    },
+    "asels": {
+      "symbol": "ASELS.IS",
+      "price": 335.75,
+      "prevClose": 330.5,
+      "changePct": 1.59,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:09:57.000Z"
+    },
+    "tuprs": {
+      "symbol": "TUPRS.IS",
+      "price": 334.75,
+      "prevClose": 332,
+      "changePct": 0.83,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:09:35.000Z"
+    },
+    "jpm": {
+      "symbol": "JPM",
+      "price": 317.85,
+      "prevClose": 322.96,
+      "changePct": -1.58,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:02.000Z"
+    },
+    "hsbc": {
+      "symbol": "HSBC",
+      "price": 82.98,
+      "prevClose": 83.37,
+      "changePct": -0.47,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:03.000Z"
+    },
+    "db": {
+      "symbol": "DB",
+      "price": 32.52,
+      "prevClose": 33.32,
+      "changePct": -2.4,
+      "currency": "USD",
+      "marketTime": "2026-12-04T21:00:02.000Z"
+    },
+    "isbank": {
+      "symbol": "ISCTR.IS",
+      "price": 11.63,
+      "prevClose": 11.78,
+      "changePct": -1.27,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:10:00.000Z"
+    },
+    "garanti": {
+      "symbol": "GARAN.IS",
+      "price": 139.5,
+      "prevClose": 140.2,
+      "changePct": -0.5,
+      "currency": "TRY",
+      "marketTime": "2026-12-04T15:09:47.000Z"
+    }
+  },
+  "worldBank": {
+    "tr": {
+      "gdpUsd": 1597293229287,
+      "gdpYear": "2025",
+      "inflation": 34.9,
+      "infYear": "2025",
+      "unemployment": 8.5,
+      "unempYear": "2025",
+      "population": 85878556,
+      "popYear": "2025"
+    },
+    "us": {
+      "gdpUsd": 30769700000000,
+      "gdpYear": "2025",
+      "inflation": null,
+      "infYear": null,
+      "unemployment": 4.2,
+      "unempYear": "2025",
+      "population": 341784857,
+      "popYear": "2025"
+    },
+    "eu": {
+      "gdpUsd": 5050922925047.05,
+      "gdpYear": "2025",
+      "inflation": 2.2,
+      "infYear": "2025",
+      "unemployment": 3.7,
+      "unempYear": "2025",
+      "population": 83491249,
+      "popYear": "2025"
+    },
+    "cn": {
+      "gdpUsd": 19498039388042.6,
+      "gdpYear": "2025",
+      "inflation": 0.1,
+      "infYear": "2025",
+      "unemployment": 4.6,
+      "unempYear": "2025",
+      "population": 1406585000,
+      "popYear": "2025"
+    },
+    "jp": {
+      "gdpUsd": 4435162999976.94,
+      "gdpYear": "2025",
+      "inflation": 3.2,
+      "infYear": "2025",
+      "unemployment": 2.5,
+      "unempYear": "2025",
+      "population": 123366734,
+      "popYear": "2025"
+    },
+    "uk": {
+      "gdpUsd": 4002587541846.01,
+      "gdpYear": "2025",
+      "inflation": 3.9,
+      "infYear": "2025",
+      "unemployment": 4.7,
+      "unempYear": "2025",
+      "population": 69487000,
+      "popYear": "2025"
+    }
+  }
+}
