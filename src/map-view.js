@@ -180,8 +180,9 @@
           });
 
           const pinTitle = r.name.split(" (")[0].split(" – ")[0].split(" & ")[0];
+          const alignClass = r.pinAlign === "left" ? " pin-left" : "";
           const iconHtml = `
-            <div class="gmap-pin ${isSelected ? "selected" : ""}" style="--pin-color: ${metric.color}">
+            <div class="gmap-pin${alignClass} ${isSelected ? "selected" : ""}" style="--pin-color: ${metric.color}">
               <span class="gmap-pin-dot"></span>
               <span class="gmap-pin-text">${pinTitle} · ${metric.shortLabel}</span>
             </div>
