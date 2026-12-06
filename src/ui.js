@@ -9,6 +9,10 @@
     const Macro = SimLab.MacroSimulation;
     const AIBot = SimLab.AIBot;
     const ChartsTables = SimLab.ChartsTables;
+    const LiveData = SimLab.LiveData;
+
+    let latestCityWeather = null;
+    let lastWikiTopic = "";
 
     // ---------------------------------------------------------
     // 1. State Initialization
@@ -45,6 +49,17 @@
       btnThemeToggle: document.getElementById("btnThemeToggle"),
       btnGeminiModal: document.getElementById("btnGeminiModal"),
       geminiBtnLabel: document.getElementById("geminiBtnLabel"),
+
+      // Live Ticker Bar
+      liveStatusDot: document.getElementById("liveStatusDot"),
+      liveStatusText: document.getElementById("liveStatusText"),
+      tickUsdTry: document.getElementById("tickUsdTry"),
+      tickEurTry: document.getElementById("tickEurTry"),
+      tickBist: document.getElementById("tickBist"),
+      tickSp500: document.getElementById("tickSp500"),
+      tickGold: document.getElementById("tickGold"),
+      tickBrent: document.getElementById("tickBrent"),
+      btnRefreshLiveData: document.getElementById("btnRefreshLiveData"),
 
       // AI Tab
       aiPromptInput: document.getElementById("aiPromptInput"),
@@ -83,6 +98,10 @@
       aiHighlightsList: document.getElementById("aiHighlightsList"),
       aiAppliedNotes: document.getElementById("aiAppliedNotes"),
       aiSuggestionsBox: document.getElementById("aiSuggestionsBox"),
+      wikiTitle: document.getElementById("wikiTitle"),
+      wikiDesc: document.getElementById("wikiDesc"),
+      wikiExtract: document.getElementById("wikiExtract"),
+      wikiLink: document.getElementById("wikiLink"),
 
       // Map Tab
       leafletMap: document.getElementById("leafletMap"),
@@ -158,6 +177,17 @@
       jsonToggleArrow: document.getElementById("jsonToggleArrow"),
       jsonPreviewBody: document.getElementById("jsonPreviewBody"),
       jsonPreviewCode: document.getElementById("jsonPreviewCode"),
+
+      // Traffic Live Weather & TomTom
+      trafficLiveSummary: document.getElementById("trafficLiveSummary"),
+      tomtomFlowBadge: document.getElementById("tomtomFlowBadge"),
+      btnApplyLiveWeather: document.getElementById("btnApplyLiveWeather"),
+      btnTomTomModal: document.getElementById("btnTomTomModal"),
+      tomtomModal: document.getElementById("tomtomModal"),
+      btnCloseTomTomModal: document.getElementById("btnCloseTomTomModal"),
+      btnCancelTomTomModal: document.getElementById("btnCancelTomTomModal"),
+      btnSaveTomTomKey: document.getElementById("btnSaveTomTomKey"),
+      tomtomKeyInput: document.getElementById("tomtomKeyInput"),
 
       // Modals & Toast
       importModal: document.getElementById("importModal"),
@@ -448,6 +478,9 @@
       syncMacroControls();
       renderMacroOutputs(analysis.simResult, analysis);
       updateJsonPreview();
+
+      // Optional live Wikipedia reference card
+      refreshWikipediaCard(analysis.scenarioId, promptText);
 
       // Optional live Gemini narrative enrichment
       el.aiGeminiExtra.classList.add("hidden");
@@ -994,7 +1027,10 @@
       if (lastKpis) updateKpiDom(lastKpis, sim.getTelemetry(), false);
     });
 
-    el.selectCity.addEventListener("change", (e) => applyTrafficParameters({ city: e.target.value }, false));
+    el.selectCity.addEventListener("change", (e) => {
+      applyTrafficParameters({ city: e.target.value }, false);
+      refreshTrafficWeather();
+    });
     el.timeBtns.forEach((btn) => {
       btn.addEventListener("click", () => applyTrafficParameters({ timeSlot: btn.dataset.timeslot }, false));
     });
@@ -1136,7 +1172,124 @@
     }
 
     // ---------------------------------------------------------
-    // 8. Boot Sequence
+    // 8. Live Public Data Feeds (FX, World Bank, Markets, Weather, Wikipedia)
+    // ---------------------------------------------------------
+    async function refreshWikipediaCard(scenarioId, promptText) {
+      if (!LiveData || !el.wikiTitle) return;
+      const topic = LiveData.pickWikipediaTopic(scenarioId, promptText);
+      if (topic === lastWikiTopic) return;
+      lastWikiTopic = topic;
+
+      el.wikiTitle.textContent = topic.replace(/_/g, " ");
+      el.wikiDesc.textContent = "Wikipedia'dan yükleniyor...";
+      el.wikiLink.classList.add("hidden");
+
+      const info = await LiveData.fetchWikipediaSummary(topic);
+      if (info && info.ok) {
+        el.wikiTitle.textContent = info.title;
+        el.wikiDesc.textContent = info.description ? `Wikipedia • ${info.description}` : "Wikipedia Canlı Kaynak";
+        el.wikiExtract.textContent = info.extract;
+        el.wikiLink.href = info.pageUrl;
+        el.wikiLink.classList.remove("hidden");
+      } else {
+        el.wikiDesc.textContent = "Çevrimdışı / yerel özet";
+        el.wikiExtract.textContent =
+          "Anlık Wikipedia bağlantısı şu an kurulamadı; simülasyon dahili kamuya açık tarihsel ve akademik referans verileriyle çalışmaya devam ediyor.";
+      }
+    }
+
+    async function refreshAllLiveFeeds(showNotice) {
+      if (!LiveData) return;
+      el.liveStatusText.textContent = "Canlı veriler güncelleniyor...";
+      const bundle = await LiveData.loadAllLiveData();
+
+      const quotes = bundle.marketSnapshot && bundle.marketSnapshot.ok ? bundle.marketSnapshot.quotes : {};
+      const usdTry = bundle.fx && bundle.fx.ok && bundle.fx.usdTry ? bundle.fx.usdTry : quotes.usdtry ? quotes.usdtry.price : null;
+      const eurTry = bundle.fx && bundle.fx.ok && bundle.fx.eurTry ? bundle.fx.eurTry : quotes.eurtry ? quotes.eurtry.price : null;
+
+      el.tickUsdTry.textContent = usdTry ? `${Number(usdTry).toFixed(2)} ₺` : "--";
+      el.tickEurTry.textContent = eurTry ? `${Number(eurTry).toFixed(2)} ₺` : "--";
+      el.tickBist.textContent = quotes.bist100 ? Math.round(quotes.bist100.price).toLocaleString("tr-TR") : "--";
+      el.tickSp500.textContent = quotes.sp500 ? Math.round(quotes.sp500.price).toLocaleString("tr-TR") : "--";
+      el.tickGold.textContent = quotes.gold ? `$${Math.round(quotes.gold.price).toLocaleString("tr-TR")}` : "--";
+      el.tickBrent.textContent = quotes.brent ? `$${Number(quotes.brent.price).toFixed(1)}` : "--";
+
+      const anyLive = (bundle.fx && bundle.fx.ok) || (bundle.worldBank && bundle.worldBank.ok) || (bundle.marketSnapshot && bundle.marketSnapshot.ok);
+      if (anyLive) {
+        el.liveStatusDot.classList.add("online");
+        el.liveStatusText.textContent = `Canlı Veri Aktif (${bundle.loadedAt})`;
+      } else {
+        el.liveStatusDot.classList.remove("online");
+        el.liveStatusText.textContent = "Yerel Referans Modu";
+      }
+
+      if (lastMacroResult) {
+        const refreshed = Macro.runSimulation(macroScenarioId, macroParams, macroExtraFlags);
+        renderMacroOutputs(refreshed, null);
+      }
+      if (showNotice) {
+        showToast("Canlı döviz, Dünya Bankası ve piyasa verileri yenilendi.", "success");
+      }
+    }
+
+    async function refreshTrafficWeather() {
+      if (!LiveData || !el.trafficLiveSummary) return;
+      const cityId = currentTrafficParams.city || "istanbul";
+      const w = await LiveData.fetchCityWeather(cityId);
+      latestCityWeather = w;
+
+      if (w.ok) {
+        el.trafficLiveSummary.textContent =
+          `${w.cityName} (${w.localTime}): ${w.tempC}°C • ${w.weatherLabel} • Rüzgâr ${w.windKmh} km/s → Önerilen Şerit Verimi %${w.suggestedLaneEff}, Tepki ${w.suggestedTepkiSuresi} ms`;
+      } else {
+        el.trafficLiveSummary.textContent = `${w.cityName} yerel saat ${w.localTime} (Hava durumu çevrimdışı)`;
+      }
+
+      const ttKey = LiveData.getTomTomKey();
+      if (ttKey) {
+        const flow = await LiveData.fetchTomTomFlow(cityId, ttKey);
+        if (flow.ok) {
+          el.tomtomFlowBadge.textContent = `TomTom Canlı Yol Hızı: ${flow.currentSpeed} km/s (Serbest: ${flow.freeFlowSpeed} km/s)`;
+          el.tomtomFlowBadge.classList.remove("hidden");
+        } else {
+          el.tomtomFlowBadge.classList.add("hidden");
+        }
+      } else {
+        el.tomtomFlowBadge.classList.add("hidden");
+      }
+    }
+
+    el.btnRefreshLiveData.addEventListener("click", () => refreshAllLiveFeeds(true));
+
+    el.btnApplyLiveWeather.addEventListener("click", () => {
+      if (!latestCityWeather) {
+        refreshTrafficWeather();
+        return;
+      }
+      const patch = { timeSlot: latestCityWeather.suggestedTimeSlot };
+      if (latestCityWeather.ok) {
+        patch.laneEff = latestCityWeather.suggestedLaneEff;
+        patch.tepkiSuresi = latestCityWeather.suggestedTepkiSuresi;
+      }
+      applyTrafficParameters(patch, false);
+      showToast(`${latestCityWeather.cityName} anlık saat ve hava koşulları trafiğe uygulandı.`, "success");
+    });
+
+    el.btnTomTomModal.addEventListener("click", () => {
+      if (LiveData) el.tomtomKeyInput.value = LiveData.getTomTomKey();
+      el.tomtomModal.classList.remove("hidden");
+    });
+    el.btnCloseTomTomModal.addEventListener("click", () => el.tomtomModal.classList.add("hidden"));
+    el.btnCancelTomTomModal.addEventListener("click", () => el.tomtomModal.classList.add("hidden"));
+    el.btnSaveTomTomKey.addEventListener("click", async () => {
+      if (LiveData) LiveData.setTomTomKey(el.tomtomKeyInput.value);
+      el.tomtomModal.classList.add("hidden");
+      await refreshTrafficWeather();
+      showToast(LiveData && LiveData.getTomTomKey() ? "TomTom API anahtarı kaydedildi." : "TomTom API anahtarı temizlendi.", "success");
+    });
+
+    // ---------------------------------------------------------
+    // 9. Boot Sequence
     // ---------------------------------------------------------
     updateGeminiButtonLabel();
     populateMacroScenarios();
@@ -1148,6 +1301,8 @@
     const initialTelemetry = sim.getTelemetry();
     lastKpis = analytics.update(initialTelemetry, currentTrafficParams, true);
     updateKpiDom(lastKpis, initialTelemetry, true);
+    refreshAllLiveFeeds(false);
+    refreshTrafficWeather();
     global.requestAnimationFrame(frame);
   });
 })(typeof window !== "undefined" ? window : globalThis);
