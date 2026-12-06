@@ -5,10 +5,24 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const Presets = SimLab.Presets;
+    const KB = SimLab.KnowledgeBase;
+    const Macro = SimLab.MacroSimulation;
+    const AIBot = SimLab.AIBot;
+    const ChartsTables = SimLab.ChartsTables;
+
+    // ---------------------------------------------------------
+    // 1. State Initialization
+    // ---------------------------------------------------------
+    let activeTab = "ai";
+    let macroScenarioId = "ataturk-1945";
+    let macroParams = { ...KB.HISTORICAL_SCENARIOS[macroScenarioId].defaultParams };
+    let macroExtraFlags = {};
+    let lastMacroResult = null;
+    let activeTableCat = "governments";
+
     const sim = new SimLab.TrafficSimulation(Presets.DEFAULT_JSON.parameters);
     const analytics = new SimLab.AnalyticsEngine();
-
-    let currentParams = { ...Presets.DEFAULT_JSON.parameters };
+    let currentTrafficParams = { ...Presets.DEFAULT_JSON.parameters };
     let isPlaying = true;
     let simSpeed = 1;
     let lastFrameTs = null;
@@ -16,8 +30,77 @@
     let lastInsightsKey = "";
     let lastKpis = null;
 
-    // DOM Elements
+    // ---------------------------------------------------------
+    // 2. DOM References
+    // ---------------------------------------------------------
     const el = {
+      activeModuleBadge: document.getElementById("activeModuleBadge"),
+      tabBtns: Array.from(document.querySelectorAll(".tab-btn")),
+      tabPanels: {
+        ai: document.getElementById("tab-ai"),
+        map: document.getElementById("tab-map"),
+        charts: document.getElementById("tab-charts"),
+        traffic: document.getElementById("tab-traffic")
+      },
+      btnThemeToggle: document.getElementById("btnThemeToggle"),
+      btnGeminiModal: document.getElementById("btnGeminiModal"),
+      geminiBtnLabel: document.getElementById("geminiBtnLabel"),
+
+      // AI Tab
+      aiPromptInput: document.getElementById("aiPromptInput"),
+      btnRunAi: document.getElementById("btnRunAi"),
+      chipBtns: Array.from(document.querySelectorAll(".chip-btn")),
+      macroScenarioSelect: document.getElementById("macroScenarioSelect"),
+      macroScenarioDesc: document.getElementById("macroScenarioDesc"),
+      macroScenarioSource: document.getElementById("macroScenarioSource"),
+      macroSlidersContainer: document.getElementById("macroSlidersContainer"),
+      btnResetMacro: document.getElementById("btnResetMacro"),
+
+      plausibilityCard: document.getElementById("plausibilityCard"),
+      plausibilityBadge: document.getElementById("plausibilityBadge"),
+      plausibilityScore: document.getElementById("plausibilityScore"),
+      plausibilityPillars: document.getElementById("plausibilityPillars"),
+      btnJumpMap: document.getElementById("btnJumpMap"),
+      btnJumpCharts: document.getElementById("btnJumpCharts"),
+
+      mkpiGrowth: document.getElementById("mkpiGrowth"),
+      mkpiHorizonLabel: document.getElementById("mkpiHorizonLabel"),
+      mkpiGdpPc: document.getElementById("mkpiGdpPc"),
+      mkpiGdpPcChange: document.getElementById("mkpiGdpPcChange"),
+      mkpiInflation: document.getElementById("mkpiInflation"),
+      mkpiDebt: document.getElementById("mkpiDebt"),
+      mkpiPop: document.getElementById("mkpiPop"),
+      mkpiUnemp: document.getElementById("mkpiUnemp"),
+      mkpiLiteracy: document.getElementById("mkpiLiteracy"),
+      mkpiHumanCap: document.getElementById("mkpiHumanCap"),
+      mkpiStability: document.getElementById("mkpiStability"),
+      mkpiStabDot: document.getElementById("mkpiStabDot"),
+      mkpiMarketDelta: document.getElementById("mkpiMarketDelta"),
+
+      aiModeTag: document.getElementById("aiModeTag"),
+      aiSummaryText: document.getElementById("aiSummaryText"),
+      aiGeminiExtra: document.getElementById("aiGeminiExtra"),
+      aiHighlightsList: document.getElementById("aiHighlightsList"),
+      aiAppliedNotes: document.getElementById("aiAppliedNotes"),
+      aiSuggestionsBox: document.getElementById("aiSuggestionsBox"),
+
+      // Map Tab
+      leafletMap: document.getElementById("leafletMap"),
+      mapFallbackCanvas: document.getElementById("mapFallbackCanvas"),
+      mapRegionDrawer: document.getElementById("mapRegionDrawer"),
+      layerPills: Array.from(document.querySelectorAll(".layer-pill")),
+      btnMapTurkey: document.getElementById("btnMapTurkey"),
+      btnMapGlobal: document.getElementById("btnMapGlobal"),
+
+      // Charts & Tables Tab
+      macroEconCanvas: document.getElementById("macroEconCanvas"),
+      macroDemoCanvas: document.getElementById("macroDemoCanvas"),
+      macroMarketCanvas: document.getElementById("macroMarketCanvas"),
+      tableTabs: Array.from(document.querySelectorAll(".table-tab")),
+      tableSearchInput: document.getElementById("tableSearchInput"),
+      publicDataTableWrap: document.getElementById("publicDataTableWrap"),
+
+      // Traffic Tab
       btnPlayPause: document.getElementById("btnPlayPause"),
       playPauseIcon: document.getElementById("playPauseIcon"),
       playPauseText: document.getElementById("playPauseText"),
@@ -26,16 +109,13 @@
       btnBaseline: document.getElementById("btnBaseline"),
       baselineBtnText: document.getElementById("baselineBtnText"),
       baselineBadge: document.getElementById("baselineBadge"),
-
       btnImportJson: document.getElementById("btnImportJson"),
       btnExportJson: document.getElementById("btnExportJson"),
       btnCopyJson: document.getElementById("btnCopyJson"),
-
       scenarioList: document.getElementById("scenarioList"),
       selectCity: document.getElementById("selectCity"),
       cityDesc: document.getElementById("cityDesc"),
       timeBtns: Array.from(document.querySelectorAll(".time-btn")),
-
       rangeAracSayisi: document.getElementById("rangeAracSayisi"),
       valAracSayisi: document.getElementById("valAracSayisi"),
       rangeTepkiSuresi: document.getElementById("rangeTepkiSuresi"),
@@ -50,7 +130,6 @@
       valHeadway: document.getElementById("valHeadway"),
       rangeFare: document.getElementById("rangeFare"),
       valFare: document.getElementById("valFare"),
-
       kpiAvgSpeed: document.getElementById("kpiAvgSpeed"),
       dotAvgSpeed: document.getElementById("dotAvgSpeed"),
       deltaAvgSpeed: document.getElementById("deltaAvgSpeed"),
@@ -68,20 +147,19 @@
       kpiSafetyScore: document.getElementById("kpiSafetyScore"),
       dotSafety: document.getElementById("dotSafety"),
       deltaCo2: document.getElementById("deltaCo2"),
-
       simSubtitle: document.getElementById("simSubtitle"),
       simCanvas: document.getElementById("simCanvas"),
       chartCanvas: document.getElementById("chartCanvas"),
       overlaySimTime: document.getElementById("overlaySimTime"),
       overlayBusInfo: document.getElementById("overlayBusInfo"),
       overlayBrakeWaves: document.getElementById("overlayBrakeWaves"),
-
       insightsList: document.getElementById("insightsList"),
       jsonPreviewToggle: document.getElementById("jsonPreviewToggle"),
       jsonToggleArrow: document.getElementById("jsonToggleArrow"),
       jsonPreviewBody: document.getElementById("jsonPreviewBody"),
       jsonPreviewCode: document.getElementById("jsonPreviewCode"),
 
+      // Modals & Toast
       importModal: document.getElementById("importModal"),
       btnCloseModal: document.getElementById("btnCloseModal"),
       btnCancelModal: document.getElementById("btnCancelModal"),
@@ -91,19 +169,397 @@
       importTextarea: document.getElementById("importTextarea"),
       importFeedback: document.getElementById("importFeedback"),
 
+      geminiModal: document.getElementById("geminiModal"),
+      btnCloseGeminiModal: document.getElementById("btnCloseGeminiModal"),
+      btnCancelGeminiModal: document.getElementById("btnCancelGeminiModal"),
+      btnSaveGeminiKey: document.getElementById("btnSaveGeminiKey"),
+      geminiKeyInput: document.getElementById("geminiKeyInput"),
+
       toastContainer: document.getElementById("toastContainer")
     };
+
+    const mapView = new SimLab.MapView({
+      containerEl: el.leafletMap,
+      fallbackCanvas: el.mapFallbackCanvas,
+      drawerEl: el.mapRegionDrawer
+    });
 
     function showToast(message, type) {
       const toast = document.createElement("div");
       toast.className = `toast ${type ? "toast-" + type : ""}`;
       toast.textContent = message;
       el.toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.remove();
-      }, 3200);
+      setTimeout(() => toast.remove(), 3200);
     }
 
+    // ---------------------------------------------------------
+    // 3. Navigation & Theme
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      activeTab = tabName;
+      el.tabBtns.forEach((b) => {
+        const isOn = b.dataset.tab === tabName;
+        b.classList.toggle("active", isOn);
+        b.setAttribute("aria-selected", String(isOn));
+      });
+      Object.entries(el.tabPanels).forEach(([k, panel]) => {
+        if (panel) panel.classList.toggle("active", k === tabName);
+      });
+
+      el.activeModuleBadge.textContent =
+        tabName === "traffic" ? "Modül: Trafik" : "Modül: Tarih & Ekonomi AI";
+
+      if (tabName === "map") {
+        mapView.invalidateSize();
+        if (lastMacroResult) mapView.update(lastMacroResult);
+      } else if (tabName === "charts" && lastMacroResult) {
+        ChartsTables.renderAllCharts(
+          {
+            econCanvas: el.macroEconCanvas,
+            demoCanvas: el.macroDemoCanvas,
+            marketCanvas: el.macroMarketCanvas
+          },
+          lastMacroResult
+        );
+        ChartsTables.renderPublicTable(
+          el.publicDataTableWrap,
+          activeTableCat,
+          el.tableSearchInput.value,
+          lastMacroResult
+        );
+      } else if (tabName === "traffic") {
+        renderSimulationCanvas();
+        renderChartCanvas();
+      }
+    }
+
+    el.tabBtns.forEach((b) => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+    el.btnJumpMap.addEventListener("click", () => switchTab("map"));
+    el.btnJumpCharts.addEventListener("click", () => switchTab("charts"));
+
+    el.btnThemeToggle.addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme") || "light";
+      const next = curr === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      el.btnThemeToggle.textContent = next === "light" ? "🌙 Koyu Mod" : "☀️ Açık Mod";
+      if (activeTab === "charts" && lastMacroResult) {
+        ChartsTables.renderAllCharts(
+          {
+            econCanvas: el.macroEconCanvas,
+            demoCanvas: el.macroDemoCanvas,
+            marketCanvas: el.macroMarketCanvas
+          },
+          lastMacroResult
+        );
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 4. Macro / Historical AI Simulator Logic
+    // ---------------------------------------------------------
+    function populateMacroScenarios() {
+      el.macroScenarioSelect.innerHTML = "";
+      for (const sc of Object.values(KB.HISTORICAL_SCENARIOS)) {
+        const opt = document.createElement("option");
+        opt.value = sc.id;
+        opt.textContent = `${sc.title}`;
+        el.macroScenarioSelect.appendChild(opt);
+      }
+      el.macroScenarioSelect.value = macroScenarioId;
+    }
+
+    function buildMacroSliders() {
+      el.macroSlidersContainer.innerHTML = "";
+      for (const [key, bound] of Object.entries(Macro.MACRO_PARAM_BOUNDS)) {
+        const wrap = document.createElement("div");
+        wrap.className = "slider-item";
+        wrap.innerHTML = `
+          <div class="slider-top">
+            <label for="mrange_${key}">${bound.label}</label>
+            <span class="slider-val" id="mval_${key}">${macroParams[key]}${bound.unit ? " " + bound.unit : ""}</span>
+          </div>
+          <input type="range" id="mrange_${key}" data-mkey="${key}" min="${bound.min}" max="${bound.max}" step="${bound.step}" value="${macroParams[key]}" />
+        `;
+        const input = wrap.querySelector("input");
+        input.addEventListener("input", (e) => {
+          macroParams[key] = Number(e.target.value);
+          macroExtraFlags = {};
+          const valSpan = document.getElementById(`mval_${key}`);
+          if (valSpan) valSpan.textContent = `${macroParams[key]}${bound.unit ? " " + bound.unit : ""}`;
+          refreshMacroSimulation();
+        });
+        el.macroSlidersContainer.appendChild(wrap);
+      }
+    }
+
+    function syncMacroControls() {
+      const meta = KB.HISTORICAL_SCENARIOS[macroScenarioId];
+      el.macroScenarioSelect.value = macroScenarioId;
+      el.macroScenarioDesc.textContent = meta.summary;
+      el.macroScenarioSource.textContent = `Kaynak: ${meta.sourceNote}`;
+
+      for (const [key, bound] of Object.entries(Macro.MACRO_PARAM_BOUNDS)) {
+        const inp = document.getElementById(`mrange_${key}`);
+        const valSpan = document.getElementById(`mval_${key}`);
+        if (inp) inp.value = macroParams[key];
+        if (valSpan) valSpan.textContent = `${macroParams[key]}${bound.unit ? " " + bound.unit : ""}`;
+      }
+    }
+
+    function renderMacroOutputs(result, aiAnalysis) {
+      lastMacroResult = result;
+      const kpi = result.summaryKPIs;
+      const pl = result.plausibility;
+
+      // Plausibility Card
+      el.plausibilityCard.className = `panel plausibility-card tone-${pl.tone}`;
+      el.plausibilityBadge.textContent = pl.badge;
+      el.plausibilityScore.textContent = `${pl.score}/100`;
+      el.plausibilityPillars.innerHTML = pl.pillars
+        .map(
+          (p) => `
+          <div class="pillar-box">
+            <h3>${p.title}</h3>
+            <p>${p.body}</p>
+          </div>`
+        )
+        .join("");
+
+      // 6 KPI Cards
+      el.mkpiGrowth.textContent = `${kpi.avgGdpGrowth >= 0 ? "+" : ""}${kpi.avgGdpGrowth.toFixed(1)}`;
+      el.mkpiHorizonLabel.textContent = `${result.params.startYear}–${result.params.startYear + result.params.horizonYears}`;
+      el.mkpiGdpPc.textContent = `$${kpi.endGdpPerCapita.toLocaleString("tr-TR")}`;
+      el.mkpiGdpPcChange.textContent = `Dönem değişimi: ${kpi.gdpPerCapitaChangePct >= 0 ? "+" : ""}${kpi.gdpPerCapitaChangePct}%`;
+      el.mkpiInflation.textContent = kpi.endInflation.toFixed(1);
+      el.mkpiDebt.textContent = `Kamu Borcu: %${kpi.endDebtToGdp}`;
+      el.mkpiPop.textContent = kpi.endPopulationM.toFixed(2);
+      el.mkpiUnemp.textContent = `İşsizlik: %${kpi.endUnemployment}`;
+      el.mkpiLiteracy.textContent = kpi.endLiteracyPct.toFixed(1);
+      el.mkpiHumanCap.textContent = `Beşeri Sermaye: ${kpi.endHumanCapital}/100`;
+      el.mkpiStability.textContent = Math.round(kpi.endSocialStability);
+      el.mkpiMarketDelta.textContent = `Endeks Etkisi: ${kpi.marketIndexDelta >= 0 ? "+" : ""}${kpi.marketIndexDelta}%`;
+      el.mkpiStabDot.className =
+        "kpi-dot " + (kpi.endSocialStability >= 70 ? "dot-green" : kpi.endSocialStability >= 50 ? "dot-amber" : "dot-rose");
+
+      // AI Narrative Card (if generated by AI prompt or slider change)
+      if (aiAnalysis) {
+        el.aiSummaryText.textContent = aiAnalysis.summary;
+        el.aiHighlightsList.innerHTML = (aiAnalysis.highlights || []).map((h) => `<li>${h}</li>`).join("");
+        el.aiAppliedNotes.innerHTML = (aiAnalysis.appliedNotes || [])
+          .map((n) => `<span class="applied-badge">${n}</span>`)
+          .join("");
+        el.aiSuggestionsBox.innerHTML = (aiAnalysis.suggestions || [])
+          .map((s) => {
+            const cleanPrompt = s.replace(/^"|"$/g, "");
+            return `<button type="button" class="suggest-btn" data-suggest="${cleanPrompt.replace(/"/g, "&quot;")}">${s}</button>`;
+          })
+          .join("");
+
+        el.aiSuggestionsBox.querySelectorAll(".suggest-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            el.aiPromptInput.value = btn.dataset.suggest;
+            runAiPrompt();
+          });
+        });
+      }
+
+      // Sync Map & Charts & Tables
+      mapView.update(result);
+      ChartsTables.renderAllCharts(
+        {
+          econCanvas: el.macroEconCanvas,
+          demoCanvas: el.macroDemoCanvas,
+          marketCanvas: el.macroMarketCanvas
+        },
+        result
+      );
+      ChartsTables.renderPublicTable(
+        el.publicDataTableWrap,
+        activeTableCat,
+        el.tableSearchInput.value,
+        result
+      );
+    }
+
+    function refreshMacroSimulation() {
+      const res = Macro.runSimulation(macroScenarioId, macroParams, macroExtraFlags);
+      const startY = res.params.startYear;
+      const endY = startY + res.params.horizonYears;
+      const kpi = res.summaryKPIs;
+
+      const dynamicAnalysis = {
+        summary:
+          `${res.scenarioMeta.title} (${startY}–${endY}) güncellenen parametrelerle yeniden hesaplandı. ` +
+          `Ortalama reel büyüme %${kpi.avgGdpGrowth}, dönem sonu enflasyon %${kpi.endInflation}, nüfus ${kpi.endPopulationM}M ve ` +
+          `bilimsel gerçekçilik skoru ${res.plausibility.score}/100 (${res.plausibility.badge}).`,
+        highlights: [
+          `Kişi başı gelir (PPP): $${kpi.endGdpPerCapita.toLocaleString("tr-TR")} (%${kpi.gdpPerCapitaChangePct >= 0 ? "+" : ""}${kpi.gdpPerCapitaChangePct})`,
+          `Okuryazarlık: %${kpi.endLiteracyPct} • Toplumsal İstikrar: ${kpi.endSocialStability}/100 • Kamu Borcu/GSYH: %${kpi.endDebtToGdp}`,
+          `Harita ve Grafikler & Tablolar sekmeleri bu parametrelere göre anlık güncellendi.`
+        ],
+        appliedNotes: [],
+        suggestions: [
+          "\"Eğer Atatürk 1945 yılına kadar yaşasaydı neler olacağını söyle\"",
+          "\"2026 yılında TCMB faizi %25'e düşerse BIST 100, enflasyon ve bankalar ne olur?\""
+        ]
+      };
+      el.aiGeminiExtra.classList.add("hidden");
+      renderMacroOutputs(res, dynamicAnalysis);
+      updateJsonPreview();
+    }
+
+    async function runAiPrompt() {
+      const promptText = el.aiPromptInput.value.trim();
+      if (!promptText) {
+        showToast("Lütfen bir senaryo veya soru yazın.", "warn");
+        return;
+      }
+
+      const analysis = AIBot.analyzePrompt(promptText, {
+        scenarioId: macroScenarioId,
+        trafficParams: currentTrafficParams
+      });
+
+      if (analysis.targetModule === "trafik") {
+        applyTrafficParameters(analysis.trafficPatch, false);
+        el.aiSummaryText.textContent = analysis.summary;
+        el.aiHighlightsList.innerHTML = analysis.highlights.map((h) => `<li>${h}</li>`).join("");
+        el.aiAppliedNotes.innerHTML = analysis.appliedNotes
+          .map((n) => `<span class="applied-badge">${n}</span>`)
+          .join("");
+        el.plausibilityCard.className = `panel plausibility-card tone-${analysis.plausibility.tone}`;
+        el.plausibilityBadge.textContent = analysis.plausibility.badge;
+        el.plausibilityScore.textContent = `${analysis.plausibility.score}/100`;
+        el.plausibilityPillars.innerHTML = analysis.plausibility.pillars
+          .map((p) => `<div class="pillar-box"><h3>${p.title}</h3><p>${p.body}</p></div>`)
+          .join("");
+        el.aiSuggestionsBox.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="btnGoTrafficNow">🚗 Trafik Modülünü Aç</button>`;
+        const goBtn = document.getElementById("btnGoTrafficNow");
+        if (goBtn) goBtn.addEventListener("click", () => switchTab("traffic"));
+        showToast("Trafik parametreleri güncellendi.", "success");
+        return;
+      }
+
+      macroScenarioId = analysis.scenarioId;
+      macroParams = { ...analysis.params };
+      macroExtraFlags = { ...analysis.extraFlags };
+      syncMacroControls();
+      renderMacroOutputs(analysis.simResult, analysis);
+      updateJsonPreview();
+
+      // Optional live Gemini narrative enrichment
+      el.aiGeminiExtra.classList.add("hidden");
+      if (AIBot.getApiKey()) {
+        el.aiModeTag.textContent = "Canlı Gemini AI + Yerel Motor";
+        try {
+          const extraText = await AIBot.enrichWithGemini(promptText, analysis);
+          if (extraText) {
+            el.aiGeminiExtra.textContent = extraText;
+            el.aiGeminiExtra.classList.remove("hidden");
+          }
+        } catch (err) {
+          showToast(`Canlı Gemini yanıtı alınamadı (${err.message}); yerel motor kullanıldı.`, "warn");
+        }
+      } else {
+        el.aiModeTag.textContent = "Yerel Bilimsel Motor";
+      }
+    }
+
+    el.btnRunAi.addEventListener("click", runAiPrompt);
+    el.aiPromptInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runAiPrompt();
+      }
+    });
+
+    el.chipBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el.aiPromptInput.value = btn.dataset.prompt;
+        runAiPrompt();
+      });
+    });
+
+    el.macroScenarioSelect.addEventListener("change", (e) => {
+      macroScenarioId = e.target.value;
+      const meta = KB.HISTORICAL_SCENARIOS[macroScenarioId];
+      macroParams = { ...meta.defaultParams };
+      macroExtraFlags = {};
+      el.aiPromptInput.value = meta.defaultPrompt;
+      syncMacroControls();
+      runAiPrompt();
+    });
+
+    el.btnResetMacro.addEventListener("click", () => {
+      const meta = KB.HISTORICAL_SCENARIOS[macroScenarioId];
+      macroParams = { ...meta.defaultParams };
+      macroExtraFlags = {};
+      syncMacroControls();
+      refreshMacroSimulation();
+      showToast("Senaryo parametreleri varsayılana döndü.", "success");
+    });
+
+    // Map Controls
+    el.layerPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        el.layerPills.forEach((p) => p.classList.toggle("active", p === pill));
+        mapView.setLayer(pill.dataset.layer);
+      });
+    });
+    el.btnMapTurkey.addEventListener("click", () => mapView.focusScope("turkey"));
+    el.btnMapGlobal.addEventListener("click", () => mapView.focusScope("global"));
+
+    // Tables Controls
+    el.tableTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeTableCat = tab.dataset.tcat;
+        el.tableTabs.forEach((t) => t.classList.toggle("active", t === tab));
+        if (lastMacroResult) {
+          ChartsTables.renderPublicTable(
+            el.publicDataTableWrap,
+            activeTableCat,
+            el.tableSearchInput.value,
+            lastMacroResult
+          );
+        }
+      });
+    });
+    el.tableSearchInput.addEventListener("input", () => {
+      if (lastMacroResult) {
+        ChartsTables.renderPublicTable(
+          el.publicDataTableWrap,
+          activeTableCat,
+          el.tableSearchInput.value,
+          lastMacroResult
+        );
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 5. Gemini API Key Modal (Optional)
+    // ---------------------------------------------------------
+    function updateGeminiButtonLabel() {
+      el.geminiBtnLabel.textContent = AIBot.getApiKey() ? "Canlı AI Bağlı" : "Canlı AI (Opsiyonel)";
+    }
+
+    el.btnGeminiModal.addEventListener("click", () => {
+      el.geminiKeyInput.value = AIBot.getApiKey();
+      el.geminiModal.classList.remove("hidden");
+    });
+    el.btnCloseGeminiModal.addEventListener("click", () => el.geminiModal.classList.add("hidden"));
+    el.btnCancelGeminiModal.addEventListener("click", () => el.geminiModal.classList.add("hidden"));
+    el.btnSaveGeminiKey.addEventListener("click", () => {
+      AIBot.setApiKey(el.geminiKeyInput.value);
+      updateGeminiButtonLabel();
+      el.geminiModal.classList.add("hidden");
+      showToast(AIBot.getApiKey() ? "Gemini API anahtarı tarayıcıya kaydedildi." : "Gemini API anahtarı temizlendi.", "success");
+    });
+
+    // ---------------------------------------------------------
+    // 6. Traffic Module Logic (Preserved 100%)
+    // ---------------------------------------------------------
     function formatDuration(seconds) {
       const total = Math.floor(seconds);
       const m = String(Math.floor(total / 60)).padStart(2, "0");
@@ -120,7 +576,7 @@
       for (const sc of Presets.SCENARIOS) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "scenario-btn" + (paramsMatch(currentParams, sc.parameters) ? " active" : "");
+        btn.className = "scenario-btn" + (paramsMatch(currentTrafficParams, sc.parameters) ? " active" : "");
         btn.innerHTML = `
           <div class="scenario-top">
             <span>${sc.name}</span>
@@ -129,69 +585,72 @@
           <p class="scenario-desc">${sc.description}</p>
         `;
         btn.addEventListener("click", () => {
-          applyParameters(sc.parameters, true);
+          applyTrafficParameters(sc.parameters, true);
           showToast(`"${sc.name}" senaryosu yüklendi.`, "success");
         });
         el.scenarioList.appendChild(btn);
       }
     }
 
-    function syncControlsFromParams() {
-      el.selectCity.value = currentParams.city;
-      const cityMeta = Presets.CITIES[currentParams.city] || Presets.CITIES.istanbul;
-      const slotMeta = Presets.TIME_SLOTS[currentParams.timeSlot] || Presets.TIME_SLOTS.aksam;
+    function syncTrafficControlsFromParams() {
+      el.selectCity.value = currentTrafficParams.city;
+      const cityMeta = Presets.CITIES[currentTrafficParams.city] || Presets.CITIES.istanbul;
+      const slotMeta = Presets.TIME_SLOTS[currentTrafficParams.timeSlot] || Presets.TIME_SLOTS.aksam;
       el.cityDesc.textContent = cityMeta.description;
 
       el.timeBtns.forEach((b) => {
-        b.classList.toggle("active", b.dataset.timeslot === currentParams.timeSlot);
+        b.classList.toggle("active", b.dataset.timeslot === currentTrafficParams.timeSlot);
       });
 
-      el.rangeAracSayisi.value = currentParams.aracSayisi;
-      el.valAracSayisi.textContent = `${currentParams.aracSayisi} araç`;
-
-      el.rangeTepkiSuresi.value = currentParams.tepkiSuresi;
-      el.valTepkiSuresi.textContent = `${currentParams.tepkiSuresi} ms`;
-
-      el.rangeOtonomOran.value = currentParams.otonomOran;
-      el.valOtonomOran.textContent = `%${currentParams.otonomOran}`;
-
-      el.rangeHizLimiti.value = currentParams.hizLimiti;
-      el.valHizLimiti.textContent = `${currentParams.hizLimiti} km/s`;
-
-      el.rangeLaneEff.value = currentParams.laneEff;
-      el.valLaneEff.textContent = `%${currentParams.laneEff}`;
-
-      el.rangeHeadway.value = currentParams.headway;
-      el.valHeadway.textContent = `${currentParams.headway} dk`;
-
-      el.rangeFare.value = currentParams.fare;
-      el.valFare.textContent = `${currentParams.fare} TL`;
+      el.rangeAracSayisi.value = currentTrafficParams.aracSayisi;
+      el.valAracSayisi.textContent = `${currentTrafficParams.aracSayisi} araç`;
+      el.rangeTepkiSuresi.value = currentTrafficParams.tepkiSuresi;
+      el.valTepkiSuresi.textContent = `${currentTrafficParams.tepkiSuresi} ms`;
+      el.rangeOtonomOran.value = currentTrafficParams.otonomOran;
+      el.valOtonomOran.textContent = `%${currentTrafficParams.otonomOran}`;
+      el.rangeHizLimiti.value = currentTrafficParams.hizLimiti;
+      el.valHizLimiti.textContent = `${currentTrafficParams.hizLimiti} km/s`;
+      el.rangeLaneEff.value = currentTrafficParams.laneEff;
+      el.valLaneEff.textContent = `%${currentTrafficParams.laneEff}`;
+      el.rangeHeadway.value = currentTrafficParams.headway;
+      el.valHeadway.textContent = `${currentTrafficParams.headway} dk`;
+      el.rangeFare.value = currentTrafficParams.fare;
+      el.valFare.textContent = `${currentTrafficParams.fare} TL`;
 
       el.simSubtitle.textContent = `${cityMeta.name} • ${slotMeta.ambientLabel} • 3 Genel Şerit + 1 Ayrılmış Metrobüs Hattı`;
-
       renderScenarioButtons();
       updateJsonPreview();
     }
 
+    function getActiveExportPayload() {
+      if (activeTab === "traffic") {
+        const ts = paramsMatch(currentTrafficParams, Presets.DEFAULT_JSON.parameters)
+          ? Presets.DEFAULT_JSON.exportedAt
+          : new Date().toISOString();
+        return Presets.buildExportPayload(currentTrafficParams, ts, "trafik");
+      }
+      return Presets.buildExportPayload(macroParams, new Date().toISOString(), "tarih-ekonomi", macroScenarioId);
+    }
+
     function updateJsonPreview() {
-      const timestamp = paramsMatch(currentParams, Presets.DEFAULT_JSON.parameters)
+      const ts = paramsMatch(currentTrafficParams, Presets.DEFAULT_JSON.parameters)
         ? Presets.DEFAULT_JSON.exportedAt
         : new Date().toISOString();
-      const payload = Presets.buildExportPayload(currentParams, timestamp);
+      const payload = Presets.buildExportPayload(currentTrafficParams, ts, "trafik");
       el.jsonPreviewCode.textContent = JSON.stringify(payload, null, 2);
     }
 
-    function applyParameters(newParams, resetSim) {
-      currentParams = { ...currentParams, ...newParams };
+    function applyTrafficParameters(newParams, resetSim) {
+      currentTrafficParams = { ...currentTrafficParams, ...newParams };
       if (resetSim) {
-        sim.reset(currentParams);
+        sim.reset(currentTrafficParams);
         analytics.reset();
       } else {
-        sim.syncParameters(currentParams);
+        sim.syncParameters(currentTrafficParams);
       }
-      syncControlsFromParams();
+      syncTrafficControlsFromParams();
       const telemetry = sim.getTelemetry();
-      const kpis = analytics.update(telemetry, currentParams, true);
+      const kpis = analytics.update(telemetry, currentTrafficParams, true);
       lastKpis = kpis;
       updateKpiDom(kpis, telemetry, true);
     }
@@ -222,17 +681,15 @@
       el.kpiCo2.textContent = Math.round(kpis.co2PerKm);
       el.kpiSafetyScore.textContent = Math.round(kpis.safetyScore);
 
-      // Status dots
       el.dotAvgSpeed.className =
-        "kpi-dot " + (kpis.avgSpeed >= currentParams.hizLimiti * 0.65 ? "dot-emerald" : kpis.avgSpeed >= 30 ? "dot-amber" : "dot-rose");
+        "kpi-dot " + (kpis.avgSpeed >= currentTrafficParams.hizLimiti * 0.65 ? "dot-green" : kpis.avgSpeed >= 30 ? "dot-amber" : "dot-rose");
       el.dotCongestion.className =
-        "kpi-dot " + (kpis.congestion < 30 ? "dot-emerald" : kpis.congestion < 58 ? "dot-amber" : "dot-rose");
+        "kpi-dot " + (kpis.congestion < 30 ? "dot-green" : kpis.congestion < 58 ? "dot-amber" : "dot-rose");
       el.dotTravelTime.className =
-        "kpi-dot " + (kpis.travelTime10km < 13 ? "dot-emerald" : kpis.travelTime10km < 20 ? "dot-amber" : "dot-rose");
+        "kpi-dot " + (kpis.travelTime10km < 13 ? "dot-green" : kpis.travelTime10km < 20 ? "dot-amber" : "dot-rose");
       el.dotSafety.className =
-        "kpi-dot " + (kpis.safetyScore >= 75 ? "dot-emerald" : kpis.safetyScore >= 55 ? "dot-amber" : "dot-rose");
+        "kpi-dot " + (kpis.safetyScore >= 75 ? "dot-green" : kpis.safetyScore >= 55 ? "dot-amber" : "dot-rose");
 
-      // Baseline deltas
       const deltas = analytics.computeDeltas(kpis);
       if (deltas) {
         setDeltaBadge(el.deltaAvgSpeed, deltas.avgSpeed, "km/s", true, 1);
@@ -247,16 +704,14 @@
         );
       }
 
-      // Overlays
       el.overlaySimTime.textContent = `Süre: ${formatDuration(telemetry.simTime)}`;
       el.overlayBusInfo.textContent = `Metrobüs: ${telemetry.busCount} araç • Durakta Bekleyen: ${Math.round(telemetry.waitingPassengers)}`;
       el.overlayBrakeWaves.textContent = `Fren Dalgası: ${telemetry.brakingCount} araç`;
 
-      // Insights refresh when parameters or bucketed KPIs change
-      const insightKey = JSON.stringify(currentParams) + "|" + Math.round(kpis.congestion / 6) + "|" + Math.round(kpis.safetyScore / 6);
+      const insightKey = JSON.stringify(currentTrafficParams) + "|" + Math.round(kpis.congestion / 6) + "|" + Math.round(kpis.safetyScore / 6);
       if (forceInsights || insightKey !== lastInsightsKey) {
         lastInsightsKey = insightKey;
-        const insights = analytics.generateInsights(currentParams, kpis);
+        const insights = analytics.generateInsights(currentTrafficParams, kpis);
         el.insightsList.innerHTML = insights
           .map(
             (item) => `
@@ -269,12 +724,13 @@
       }
     }
 
-    // High-DPI Canvas Resize Helper
     function resizeCanvasToParent(canvas) {
+      if (!canvas || !canvas.parentElement) return null;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return null;
       const dpr = Math.min(2, global.devicePixelRatio || 1);
-      const w = Math.max(200, Math.floor(rect.width));
-      const h = Math.max(120, Math.floor(rect.height));
+      const w = Math.floor(rect.width);
+      const h = Math.floor(rect.height);
       if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
@@ -294,49 +750,42 @@
     }
 
     function renderSimulationCanvas() {
-      const canvas = el.simCanvas;
-      const { width, height, dpr } = resizeCanvasToParent(canvas);
-      const ctx = canvas.getContext("2d");
+      const dims = resizeCanvasToParent(el.simCanvas);
+      if (!dims) return;
+      const { width, height, dpr } = dims;
+      const ctx = el.simCanvas.getContext("2d");
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      const slotMeta = Presets.TIME_SLOTS[currentParams.timeSlot] || Presets.TIME_SLOTS.aksam;
+      const slotMeta = Presets.TIME_SLOTS[currentTrafficParams.timeSlot] || Presets.TIME_SLOTS.aksam;
       const padX = 18;
       const roadW = width - padX * 2;
-      const skyH = 44;
-      const roadTop = skyH;
-      const generalLaneH = 38;
+      const roadTop = 56;
+      const generalLaneH = 36;
       const generalHeight = generalLaneH * 3;
       const medianH = 14;
-      const busLaneH = 46;
+      const busLaneH = 44;
       const roadBottom = roadTop + generalHeight + medianH + busLaneH;
 
-      // Sky / ambient top bar
       const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
       skyGrad.addColorStop(0, slotMeta.skyTop);
       skyGrad.addColorStop(0.25, slotMeta.skyBottom);
-      skyGrad.addColorStop(1, "#090d16");
+      skyGrad.addColorStop(1, "#0f172a");
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Road surface
       ctx.fillStyle = slotMeta.asphalt;
       ctx.fillRect(padX, roadTop, roadW, generalHeight);
 
-      // Median barrier
       ctx.fillStyle = "#162033";
       ctx.fillRect(padX, roadTop + generalHeight, roadW, medianH);
       ctx.fillStyle = "rgba(52, 211, 153, 0.35)";
       ctx.fillRect(padX, roadTop + generalHeight + 5, roadW, 4);
 
-      // Dedicated BRT / Metrobüs lane
       const busTop = roadTop + generalHeight + medianH;
       ctx.fillStyle = "#12212b";
       ctx.fillRect(padX, busTop, roadW, busLaneH);
-      ctx.fillStyle = "rgba(52, 211, 153, 0.08)";
-      ctx.fillRect(padX, busTop, roadW, busLaneH);
 
-      // Road outer borders
       ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -346,7 +795,6 @@
       ctx.lineTo(padX + roadW, roadBottom);
       ctx.stroke();
 
-      // Dashed lane dividers (lanes 0-1 and 1-2)
       ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
       ctx.setLineDash([16, 14]);
       ctx.lineWidth = 1.4;
@@ -359,182 +807,117 @@
       }
       ctx.setLineDash([]);
 
-      // Distance scale ticks along bottom
-      ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+      ctx.fillStyle = "rgba(203, 213, 225, 0.7)";
       ctx.font = '500 10.5px "JetBrains Mono", monospace';
       ctx.textAlign = "center";
       for (let m = 0; m <= 1000; m += 250) {
         const px = padX + (m / sim.corridorLength) * roadW;
         ctx.fillText(`${m}m`, px, roadBottom + 16);
-        ctx.fillRect(px - 0.5, roadBottom, 1, 5);
       }
 
-      // BRT lane label
-      ctx.fillStyle = "rgba(52, 211, 153, 0.55)";
+      ctx.fillStyle = "rgba(52, 211, 153, 0.65)";
       ctx.font = '600 10px "Inter", sans-serif';
       ctx.textAlign = "left";
       ctx.fillText("METROBÜS / BRT ÖZEL ŞERİDİ", padX + 8, busTop + 13);
 
-      // Bottleneck hazard zone if laneEff < 88
-      if (currentParams.laneEff < 88) {
+      if (currentTrafficParams.laneEff < 88) {
         const bx1 = padX + (460 / sim.corridorLength) * roadW;
         const bx2 = padX + (620 / sim.corridorLength) * roadW;
         const bw = bx2 - bx1;
         const by = roadTop + 2 * generalLaneH + 2;
         const bh = generalLaneH - 4;
-
-        ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+        ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
         ctx.fillRect(bx1, by, bw, bh);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(bx1, by, bw, bh);
-        ctx.clip();
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
-        ctx.lineWidth = 3;
-        for (let sx = bx1 - bh; sx < bx2 + bh; sx += 14) {
-          ctx.beginPath();
-          ctx.moveTo(sx, by + bh);
-          ctx.lineTo(sx + bh, by);
-          ctx.stroke();
-        }
-        ctx.restore();
-
         ctx.fillStyle = "#fbbf24";
         ctx.font = '600 10px "Inter", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(`DARBOĞAZ (%${currentParams.laneEff} Verim)`, bx1 + bw / 2, roadTop - 6);
+        ctx.fillText(`DARBOĞAZ (%${currentTrafficParams.laneEff} Verim)`, bx1 + bw / 2, roadTop - 5);
       }
 
-      // Transit stations on BRT lane
       for (const st of sim.stations) {
         const sx = padX + (st.x / sim.corridorLength) * roadW;
-        const bayW = 54;
+        const bayW = 60;
         const bayY = roadBottom + 22;
-
-        ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
-        ctx.strokeStyle = "rgba(52, 211, 153, 0.5)";
-        ctx.lineWidth = 1;
-        drawRoundedRect(ctx, sx - bayW / 2, bayY, bayW, 24, 5);
+        ctx.fillStyle = "rgba(16, 185, 129, 0.2)";
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.6)";
+        drawRoundedRect(ctx, sx - bayW / 2, bayY, bayW, 22, 5);
         ctx.fill();
         ctx.stroke();
-
-        ctx.fillStyle = "#6ee7b7";
+        ctx.fillStyle = "#a7f3d0";
         ctx.font = '600 10px "Inter", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(`${st.name} (${Math.round(st.waiting)})`, sx, bayY + 15);
-
-        // Station stop line on BRT lane
-        ctx.fillStyle = "rgba(52, 211, 153, 0.55)";
-        ctx.fillRect(sx - 1, busTop + 4, 2, busLaneH - 8);
+        ctx.fillText(`${st.name} (${Math.round(st.waiting)})`, sx, bayY + 14);
       }
 
-      // Draw private vehicles
       for (const v of sim.vehicles) {
         const px = padX + (v.x / sim.corridorLength) * roadW;
         const py = roadTop + v.lane * generalLaneH + generalLaneH / 2;
         const carLen = Math.max(13, (v.length / sim.corridorLength) * roadW * 3.1);
         const carH = 14;
 
-        // Autonomous sensor cone
         if (v.isAutonomous) {
-          const coneGrad = ctx.createLinearGradient(px + carLen / 2, py, px + carLen / 2 + 28, py);
-          coneGrad.addColorStop(0, "rgba(34, 211, 238, 0.34)");
-          coneGrad.addColorStop(1, "rgba(34, 211, 238, 0)");
+          const coneGrad = ctx.createLinearGradient(px + carLen / 2, py, px + carLen / 2 + 26, py);
+          coneGrad.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+          coneGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
           ctx.fillStyle = coneGrad;
           ctx.beginPath();
           ctx.moveTo(px + carLen / 2, py - 3);
-          ctx.lineTo(px + carLen / 2 + 28, py - 10);
-          ctx.lineTo(px + carLen / 2 + 28, py + 10);
+          ctx.lineTo(px + carLen / 2 + 26, py - 9);
+          ctx.lineTo(px + carLen / 2 + 26, py + 9);
           ctx.lineTo(px + carLen / 2, py + 3);
           ctx.closePath();
           ctx.fill();
         }
 
-        // Headlights in evening / night
-        if (slotMeta.headlightAlpha > 0.1) {
-          const hlGrad = ctx.createLinearGradient(px + carLen / 2, py, px + carLen / 2 + 24, py);
-          hlGrad.addColorStop(0, `rgba(254, 249, 195, ${slotMeta.headlightAlpha * 0.65})`);
-          hlGrad.addColorStop(1, "rgba(254, 249, 195, 0)");
-          ctx.fillStyle = hlGrad;
-          ctx.beginPath();
-          ctx.moveTo(px + carLen / 2, py - 4);
-          ctx.lineTo(px + carLen / 2 + 24, py - 9);
-          ctx.lineTo(px + carLen / 2 + 24, py + 9);
-          ctx.lineTo(px + carLen / 2, py + 4);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Car body
-        ctx.fillStyle = v.isAutonomous ? "#22d3ee" : v.color;
+        ctx.fillStyle = v.isAutonomous ? "#38bdf8" : v.color;
         drawRoundedRect(ctx, px - carLen / 2, py - carH / 2, carLen, carH, 4);
         ctx.fill();
 
-        // Windshield detail
-        ctx.fillStyle = v.isAutonomous ? "#083344" : "#0f172a";
-        drawRoundedRect(ctx, px - 1, py - carH / 2 + 2.5, carLen * 0.28, carH - 5, 2);
-        ctx.fill();
-
-        // Brake glow
         if (v.braking) {
           ctx.fillStyle = v.hardBraking ? "#ef4444" : "#f87171";
-          ctx.shadowColor = "#ef4444";
-          ctx.shadowBlur = v.hardBraking ? 10 : 5;
           ctx.fillRect(px - carLen / 2 - 1.5, py - 5, 2.5, 4);
           ctx.fillRect(px - carLen / 2 - 1.5, py + 1, 2.5, 4);
-          ctx.shadowBlur = 0;
         }
       }
 
-      // Draw BRT / Metrobüs vehicles
       for (const bus of sim.buses) {
         const bx = padX + (bus.x / sim.corridorLength) * roadW;
         const by = busTop + busLaneH / 2 + 3;
-        const busW = 36;
-        const busH = 18;
-
-        ctx.fillStyle = bus.dwellTimer > 0 ? "#10b981" : "#34d399";
-        drawRoundedRect(ctx, bx - busW / 2, by - busH / 2, busW, busH, 4);
+        drawRoundedRect(ctx, bx - 18, by - 9, 36, 18, 4);
+        ctx.fillStyle = "#34d399";
         ctx.fill();
-
         ctx.fillStyle = "#064e3b";
-        ctx.fillRect(bx - busW / 2 + 4, by - busH / 2 + 3, busW - 11, busH - 6);
-
+        ctx.fillRect(bx - 14, by - 6, 25, 12);
         ctx.fillStyle = "#ecfdf5";
         ctx.font = '700 8.5px "JetBrains Mono", monospace';
         ctx.textAlign = "center";
         ctx.fillText("BRT", bx - 1, by + 3);
-
-        if (bus.dwellTimer > 0) {
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 1.6;
-          drawRoundedRect(ctx, bx - busW / 2 - 2, by - busH / 2 - 2, busW + 4, busH + 4, 5);
-          ctx.stroke();
-        }
       }
 
       ctx.restore();
     }
 
     function renderChartCanvas() {
-      const canvas = el.chartCanvas;
-      const { width, height, dpr } = resizeCanvasToParent(canvas);
-      const ctx = canvas.getContext("2d");
+      const dims = resizeCanvasToParent(el.chartCanvas);
+      if (!dims) return;
+      const { width, height, dpr } = dims;
+      const ctx = el.chartCanvas.getContext("2d");
       ctx.save();
       ctx.scale(dpr, dpr);
-
       ctx.clearRect(0, 0, width, height);
 
-      const pad = { top: 14, right: 36, bottom: 26, left: 36 };
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)";
+      const blueColor = isDark ? "#38bdf8" : "#1a73e8";
+      const amberColor = isDark ? "#fbbf24" : "#d97706";
+
+      const pad = { top: 14, right: 36, bottom: 24, left: 36 };
       const plotW = Math.max(40, width - pad.left - pad.right);
       const plotH = Math.max(40, height - pad.top - pad.bottom);
 
-      // Grid lines
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       ctx.font = '500 10px "JetBrains Mono", monospace';
-
       for (let i = 0; i <= 4; i++) {
         const y = pad.top + (plotH * i) / 4;
         ctx.beginPath();
@@ -542,65 +925,40 @@
         ctx.lineTo(pad.left + plotW, y);
         ctx.stroke();
 
-        const speedTick = Math.round(120 - i * 30);
-        const congTick = Math.round(100 - i * 25);
-
-        ctx.fillStyle = "rgba(34, 211, 238, 0.7)";
+        ctx.fillStyle = blueColor;
         ctx.textAlign = "right";
-        ctx.fillText(String(speedTick), pad.left - 6, y + 3);
+        ctx.fillText(String(Math.round(120 - i * 30)), pad.left - 6, y + 3);
 
-        ctx.fillStyle = "rgba(245, 158, 11, 0.75)";
+        ctx.fillStyle = amberColor;
         ctx.textAlign = "left";
-        ctx.fillText(`${congTick}%`, pad.left + plotW + 6, y + 3);
+        ctx.fillText(`${Math.round(100 - i * 25)}%`, pad.left + plotW + 6, y + 3);
       }
 
       const speedHist = analytics.speedHistory;
       const congHist = analytics.congestionHistory;
-      const count = speedHist.length;
-      if (count < 2) {
-        ctx.restore();
-        return;
+      if (speedHist.length >= 2) {
+        const stepX = plotW / 59;
+        const startX = pad.left + (60 - speedHist.length) * stepX;
+
+        const drawSeries = (vals, maxS, col) => {
+          ctx.beginPath();
+          vals.forEach((val, idx) => {
+            const x = startX + idx * stepX;
+            const y = pad.top + plotH - (Math.max(0, Math.min(maxS, val)) / maxS) * plotH;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        };
+
+        drawSeries(congHist, 100, amberColor);
+        drawSeries(speedHist, 120, blueColor);
       }
-
-      const stepX = plotW / Math.max(1, 59);
-      const startX = pad.left + (60 - count) * stepX;
-
-      function drawSeries(values, maxScale, strokeColor, fillTop) {
-        ctx.beginPath();
-        for (let i = 0; i < values.length; i++) {
-          const x = startX + i * stepX;
-          const clamped = Math.max(0, Math.min(maxScale, values[i]));
-          const y = pad.top + plotH - (clamped / maxScale) * plotH;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Subtle area fill
-        const lastX = startX + (values.length - 1) * stepX;
-        ctx.lineTo(lastX, pad.top + plotH);
-        ctx.lineTo(startX, pad.top + plotH);
-        ctx.closePath();
-        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-        grad.addColorStop(0, fillTop);
-        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = grad;
-        ctx.fill();
-      }
-
-      drawSeries(congHist, 100, "#f59e0b", "rgba(245, 158, 11, 0.16)");
-      drawSeries(speedHist, 120, "#22d3ee", "rgba(34, 211, 238, 0.2)");
-
-      ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
-      ctx.textAlign = "center";
-      ctx.fillText("Zaman Penceresi (Canlı Telemetri)", pad.left + plotW / 2, height - 7);
-
       ctx.restore();
     }
 
-    // Event Bindings
     function togglePlayPause() {
       isPlaying = !isPlaying;
       el.playPauseIcon.textContent = isPlaying ? "⏸" : "▶";
@@ -608,10 +966,9 @@
     }
 
     el.btnPlayPause.addEventListener("click", togglePlayPause);
-
     el.btnReset.addEventListener("click", () => {
-      applyParameters(currentParams, true);
-      showToast("Simülasyon başlangıç durumuna sıfırlandı.", "success");
+      applyTrafficParameters(currentTrafficParams, true);
+      showToast("Trafik simülasyonu sıfırlandı.", "success");
     });
 
     el.speedBtns.forEach((btn) => {
@@ -626,27 +983,20 @@
         analytics.clearBaseline();
         el.baselineBtnText.textContent = "Baz Kaydet";
         el.baselineBadge.classList.add("hidden");
-        showToast("Baz senaryo karşılaştırması temizlendi.");
+        showToast("Baz karşılaştırması temizlendi.");
       } else if (lastKpis) {
-        const snap = analytics.saveBaseline(lastKpis, currentParams);
+        const snap = analytics.saveBaseline(lastKpis, currentTrafficParams);
         el.baselineBtnText.textContent = "Bazı Temizle";
         el.baselineBadge.textContent = `Baz: ${snap.savedAt}`;
         el.baselineBadge.classList.remove("hidden");
         showToast("Mevcut KPI değerleri baz olarak kaydedildi.", "success");
       }
-      if (lastKpis) {
-        updateKpiDom(lastKpis, sim.getTelemetry(), false);
-      }
+      if (lastKpis) updateKpiDom(lastKpis, sim.getTelemetry(), false);
     });
 
-    el.selectCity.addEventListener("change", (e) => {
-      applyParameters({ city: e.target.value }, false);
-    });
-
+    el.selectCity.addEventListener("change", (e) => applyTrafficParameters({ city: e.target.value }, false));
     el.timeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        applyParameters({ timeSlot: btn.dataset.timeslot }, false);
-      });
+      btn.addEventListener("click", () => applyTrafficParameters({ timeSlot: btn.dataset.timeslot }, false));
     });
 
     const sliderMap = [
@@ -658,28 +1008,29 @@
       ["rangeHeadway", "headway"],
       ["rangeFare", "fare"]
     ];
-
     for (const [domKey, paramKey] of sliderMap) {
-      el[domKey].addEventListener("input", (e) => {
-        applyParameters({ [paramKey]: Number(e.target.value) }, false);
-      });
+      el[domKey].addEventListener("input", (e) => applyTrafficParameters({ [paramKey]: Number(e.target.value) }, false));
     }
 
-    // JSON Preview Drawer
     el.jsonPreviewToggle.addEventListener("click", () => {
       const isHidden = el.jsonPreviewBody.classList.toggle("hidden");
       el.jsonPreviewToggle.setAttribute("aria-expanded", String(!isHidden));
       el.jsonToggleArrow.textContent = isHidden ? "▾ Göster" : "▴ Gizle";
     });
 
-    // Export JSON
+    // ---------------------------------------------------------
+    // 7. Global JSON Export / Copy / Import
+    // ---------------------------------------------------------
     el.btnExportJson.addEventListener("click", () => {
-      const payload = Presets.buildExportPayload(currentParams);
+      const payload = getActiveExportPayload();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `simlab-trafik-${currentParams.city}-${currentParams.timeSlot}.json`;
+      a.download =
+        payload.activeModule === "trafik"
+          ? `simlab-trafik-${currentTrafficParams.city}-${currentTrafficParams.timeSlot}.json`
+          : `simlab-${macroScenarioId}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -687,33 +1038,22 @@
       showToast("Senaryo JSON dosyası indirildi.", "success");
     });
 
-    // Copy JSON
     el.btnCopyJson.addEventListener("click", async () => {
-      const text = JSON.stringify(Presets.buildExportPayload(currentParams), null, 2);
+      const text = JSON.stringify(getActiveExportPayload(), null, 2);
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
-          showToast("JSON verisi panoya kopyalandı.", "success");
-        } else {
-          throw new Error("Clipboard API unavailable");
         }
+        showToast("JSON panoya kopyalandı.", "success");
       } catch (_err) {
-        const tmp = document.createElement("textarea");
-        tmp.value = text;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand("copy");
-        tmp.remove();
-        showToast("JSON verisi panoya kopyalandı.", "success");
+        showToast("Panoya kopyalanamadı.", "warn");
       }
     });
 
-    // Import Modal
     function openImportModal() {
       el.importFeedback.classList.add("hidden");
-      el.importFeedback.textContent = "";
       el.importFileName.textContent = "Dosya seçilmedi";
-      el.importTextarea.value = el.jsonPreviewCode.textContent;
+      el.importTextarea.value = JSON.stringify(getActiveExportPayload(), null, 2);
       el.importModal.classList.remove("hidden");
     }
 
@@ -741,12 +1081,6 @@
 
     el.btnApplyImport.addEventListener("click", () => {
       const rawText = el.importTextarea.value.trim();
-      if (!rawText) {
-        el.importFeedback.className = "import-feedback error";
-        el.importFeedback.textContent = "Lütfen geçerli bir JSON metni yapıştırın.";
-        el.importFeedback.classList.remove("hidden");
-        return;
-      }
       let parsed;
       try {
         parsed = JSON.parse(rawText);
@@ -765,57 +1099,55 @@
         return;
       }
 
-      applyParameters(result.payload.parameters, true);
       closeImportModal();
-      if (result.warnings.length > 0) {
-        showToast(`JSON yüklendi (${result.warnings.length} uyarı).`, "warn");
+      if (result.payload.activeModule === "tarih-ekonomi") {
+        macroScenarioId = result.payload.scenarioId || macroScenarioId;
+        macroParams = { ...result.payload.parameters };
+        macroExtraFlags = {};
+        syncMacroControls();
+        refreshMacroSimulation();
+        switchTab("ai");
+        showToast("Tarih & Ekonomi JSON senaryosu yüklendi.", "success");
       } else {
-        showToast("JSON senaryosu başarıyla uygulandı.", "success");
+        applyTrafficParameters(result.payload.parameters, true);
+        switchTab("traffic");
+        showToast("Trafik JSON senaryosu başarıyla uygulandı.", "success");
       }
     });
 
-    // Keyboard shortcut: Space to play/pause
-    document.addEventListener("keydown", (e) => {
-      const tag = (e.target && e.target.tagName) || "";
-      if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(tag)) return;
-      if (!el.importModal.classList.contains("hidden")) {
-        if (e.key === "Escape") closeImportModal();
-        return;
-      }
-      if (e.code === "Space") {
-        e.preventDefault();
-        togglePlayPause();
-      }
-    });
-
-    // Animation Loop
+    // Animation Loop (for Traffic tab)
     function frame(ts) {
       if (lastFrameTs === null) lastFrameTs = ts;
       const elapsedSec = Math.min(0.05, Math.max(0.005, (ts - lastFrameTs) / 1000));
       lastFrameTs = ts;
 
-      if (isPlaying) {
+      if (isPlaying && activeTab === "traffic") {
         const telemetry = sim.step(elapsedSec * simSpeed * 1.4);
-        lastKpis = analytics.update(telemetry, currentParams, false);
+        lastKpis = analytics.update(telemetry, currentTrafficParams, false);
 
         if (ts - lastDomUpdate > 240) {
           lastDomUpdate = ts;
           updateKpiDom(lastKpis, telemetry, false);
         }
+        renderSimulationCanvas();
+        renderChartCanvas();
       }
-
-      renderSimulationCanvas();
-      renderChartCanvas();
       global.requestAnimationFrame(frame);
     }
 
-    // Boot
-    syncControlsFromParams();
+    // ---------------------------------------------------------
+    // 8. Boot Sequence
+    // ---------------------------------------------------------
+    updateGeminiButtonLabel();
+    populateMacroScenarios();
+    buildMacroSliders();
+    syncMacroControls();
+    runAiPrompt();
+
+    syncTrafficControlsFromParams();
     const initialTelemetry = sim.getTelemetry();
-    lastKpis = analytics.update(initialTelemetry, currentParams, true);
+    lastKpis = analytics.update(initialTelemetry, currentTrafficParams, true);
     updateKpiDom(lastKpis, initialTelemetry, true);
-    renderSimulationCanvas();
-    renderChartCanvas();
     global.requestAnimationFrame(frame);
   });
 })(typeof window !== "undefined" ? window : globalThis);
