@@ -13,6 +13,7 @@
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script defer src="src/presets.js"></script>
   <script defer src="src/knowledge-base.js"></script>
+  <script defer src="src/live-data.js"></script>
   <script defer src="src/macro-simulation.js"></script>
   <script defer src="src/ai-bot.js"></script>
   <script defer src="src/map-view.js"></script>
@@ -58,6 +59,23 @@
         <button type="button" class="btn btn-ghost" id="btnCopyJson" title="Aktif JSON çıktısını kopyala">📋 Kopyala</button>
       </div>
     </header>
+
+    <!-- Live Public Data Ticker Bar -->
+    <div class="live-ticker-bar" id="liveDataBar" aria-label="Anlık piyasa ve veri akışı">
+      <div class="live-status-group">
+        <span class="live-dot" id="liveStatusDot"></span>
+        <span class="live-status-text" id="liveStatusText">Canlı veriler yükleniyor...</span>
+      </div>
+      <div class="live-tickers" id="liveTickers">
+        <span class="ticker-chip">USD/TRY: <strong id="tickUsdTry">--</strong></span>
+        <span class="ticker-chip">EUR/TRY: <strong id="tickEurTry">--</strong></span>
+        <span class="ticker-chip">BIST 100: <strong id="tickBist">--</strong></span>
+        <span class="ticker-chip">S&amp;P 500: <strong id="tickSp500">--</strong></span>
+        <span class="ticker-chip">Altın: <strong id="tickGold">--</strong></span>
+        <span class="ticker-chip">Brent: <strong id="tickBrent">--</strong></span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnRefreshLiveData" title="Canlı verileri yenile">🔄 Yenile</button>
+    </div>
 
     <!-- TAB 1: AI SİMÜLATÖR -->
     <section class="tab-panel active" id="tab-ai" role="tabpanel">
@@ -221,6 +239,19 @@
             <div class="ai-applied-notes" id="aiAppliedNotes"></div>
             <div class="ai-suggestions" id="aiSuggestionsBox"></div>
           </article>
+
+          <!-- Live Historical Reference Card (Wikipedia) -->
+          <article class="panel wiki-card" id="wikiCard">
+            <div class="panel-header">
+              <div>
+                <h2>📚 Canlı Tarihsel / Kurumsal Kaynak (Wikipedia)</h2>
+                <span class="panel-hint" id="wikiDesc">Anlık ansiklopedi doğrulaması</span>
+              </div>
+              <a class="btn btn-ghost btn-sm hidden" id="wikiLink" href="#" target="_blank" rel="noopener noreferrer">Kaynağa Git ↗</a>
+            </div>
+            <h3 class="wiki-title" id="wikiTitle">Yükleniyor...</h3>
+            <p class="wiki-extract" id="wikiExtract">Seçili senaryo için canlı tarihsel özet çekiliyor.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -327,6 +358,19 @@
         <div class="control-cluster">
           <button type="button" class="btn btn-ghost" id="btnBaseline">📌 <span id="baselineBtnText">Baz Kaydet</span></button>
           <span class="baseline-pill hidden" id="baselineBadge"></span>
+        </div>
+      </div>
+
+      <!-- Live City Weather & Local Time Bar (Open-Meteo + Optional TomTom) -->
+      <div class="panel traffic-live-bar" id="trafficLiveBar">
+        <div class="traffic-live-info">
+          <span class="live-badge">CANLI ŞEHİR VERİSİ</span>
+          <span id="trafficLiveSummary">Şehir hava durumu ve yerel saat yükleniyor...</span>
+          <span class="source-pill hidden" id="tomtomFlowBadge"></span>
+        </div>
+        <div class="traffic-live-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnApplyLiveWeather">⚡ Canlı Hava &amp; Saati Uygula</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnTomTomModal">🛣 TomTom Canlı Hız (Opsiyonel)</button>
         </div>
       </div>
 
@@ -536,6 +580,24 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" id="btnCancelGeminiModal">Kapat</button>
         <button type="button" class="btn btn-primary" id="btnSaveGeminiKey">Tarayıcıya Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional TomTom Traffic Flow API Modal -->
+  <div class="modal-backdrop hidden" id="tomtomModal" role="dialog" aria-modal="true" aria-labelledby="tomtomModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="tomtomModalTitle">TomTom Canlı Trafik Akışı (Opsiyonel)</h3>
+        <button type="button" class="icon-close" id="btnCloseTomTomModal" aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-desc">
+        Ücretsiz Open-Meteo hava ve saat verisi otomatik çalışır. İsterseniz kendi TomTom Traffic Flow API anahtarınızı tarayıcıya kaydedip seçili şehrin anlık yol hızını da çekebilirsiniz.
+      </p>
+      <input type="password" id="tomtomKeyInput" class="select-input" placeholder="TomTom API Key (boş bırakıp kaydederseniz temizlenir)" />
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnCancelTomTomModal">Kapat</button>
+        <button type="button" class="btn btn-primary" id="btnSaveTomTomKey">Kaydet ve Çek</button>
       </div>
     </div>
   </div>
