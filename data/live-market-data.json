@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T19:12:25.103Z",
+  "fetchedAt": "2026-12-07T05:53:33.127Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -38,43 +38,43 @@
     },
     "nikkei225": {
       "symbol": "^N225",
-      "price": 59944.73,
-      "prevClose": 60070.75,
-      "changePct": -0.21,
+      "price": 59683.8,
+      "prevClose": 60355.85,
+      "changePct": -1.11,
       "currency": "JPY",
-      "marketTime": "2026-12-04T06:45:03.000Z"
+      "marketTime": "2026-12-07T05:38:30.000Z"
     },
     "gold": {
       "symbol": "GC=F",
-      "price": 3783.3,
-      "prevClose": 3627.7,
-      "changePct": 4.29,
+      "price": 3781.4,
+      "prevClose": 3679.5,
+      "changePct": 2.77,
       "currency": "USD",
-      "marketTime": "2026-12-04T21:59:58.000Z"
+      "marketTime": "2026-12-07T05:43:26.000Z"
     },
     "brent": {
       "symbol": "BZ=F",
-      "price": 91.63,
-      "prevClose": 94.79,
-      "changePct": -3.33,
+      "price": 92.99,
+      "prevClose": 95.33,
+      "changePct": -2.45,
       "currency": "USD",
-      "marketTime": "2026-12-04T21:59:30.000Z"
+      "marketTime": "2026-12-07T05:41:04.000Z"
     },
     "usdtry": {
       "symbol": "USDTRY=X",
-      "price": 50.9681,
-      "prevClose": 50.7932,
-      "changePct": 0.34,
+      "price": 51.0066,
+      "prevClose": 50.8289,
+      "changePct": 0.35,
       "currency": "TRY",
-      "marketTime": "2026-12-06T19:10:07.000Z"
+      "marketTime": "2026-12-07T05:53:31.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
-      "price": 55.1352,
-      "prevClose": 55.5767,
-      "changePct": -0.79,
+      "price": 55.1812,
+      "prevClose": 55.3641,
+      "changePct": -0.33,
       "currency": "TRY",
-      "marketTime": "2026-12-06T19:08:08.000Z"
+      "marketTime": "2026-12-07T05:53:31.000Z"
     },
     "apple": {
       "symbol": "AAPL",
