@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-19T03:39:44.543Z",
+  "fetchedAt": "2026-12-19T11:25:22.731Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -46,17 +46,17 @@
     },
     "gold": {
       "symbol": "GC=F",
-      "price": 3675.1,
+      "price": 3677.9,
       "prevClose": 3689.6,
-      "changePct": -0.39,
+      "changePct": -0.32,
       "currency": "USD",
       "marketTime": "2026-12-18T21:59:56.000Z"
     },
     "brent": {
       "symbol": "BZ=F",
-      "price": 88.23,
+      "price": 87.8,
       "prevClose": 84.78,
-      "changePct": 4.07,
+      "changePct": 3.56,
       "currency": "USD",
       "marketTime": "2026-12-18T21:59:30.000Z"
     },
