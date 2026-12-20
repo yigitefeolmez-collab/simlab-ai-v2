@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T03:24:49.701Z",
+  "fetchedAt": "2026-12-20T11:31:21.550Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -47,16 +47,16 @@
     "gold": {
       "symbol": "GC=F",
       "price": 3677.9,
-      "prevClose": 3689.6,
-      "changePct": -0.32,
+      "prevClose": 3738.1,
+      "changePct": -1.61,
       "currency": "USD",
       "marketTime": "2026-12-18T21:59:56.000Z"
     },
     "brent": {
       "symbol": "BZ=F",
       "price": 87.8,
-      "prevClose": 84.78,
-      "changePct": 3.56,
+      "prevClose": 83.17,
+      "changePct": 5.57,
       "currency": "USD",
       "marketTime": "2026-12-18T21:59:30.000Z"
     },
@@ -102,11 +102,11 @@
     },
     "aramco": {
       "symbol": "2222.SR",
-      "price": 26.04,
-      "prevClose": 26.68,
-      "changePct": -2.4,
+      "price": 26.2,
+      "prevClose": 26.44,
+      "changePct": -0.91,
       "currency": "SAR",
-      "marketTime": "2026-12-17T12:19:47.000Z"
+      "marketTime": "2026-12-20T11:16:00.000Z"
     },
     "thy": {
       "symbol": "THYAO.IS",
