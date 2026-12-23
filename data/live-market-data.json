@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T18:40:20.840Z",
+  "fetchedAt": "2026-12-23T04:35:00.828Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -14,19 +14,19 @@
     },
     "sp500": {
       "symbol": "^GSPC",
-      "price": 7309.47,
+      "price": 7349.16,
       "prevClose": 6893.46,
-      "changePct": 6.03,
+      "changePct": 6.61,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-21T21:00:00.000Z"
     },
     "nasdaq100": {
       "symbol": "^NDX",
-      "price": 27466.17,
+      "price": 27528.26,
       "prevClose": 25728.48,
-      "changePct": 6.75,
+      "changePct": 7,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:17.000Z"
+      "marketTime": "2026-12-22T22:15:59.000Z"
     },
     "dax": {
       "symbol": "^GDAXI",
@@ -38,67 +38,67 @@
     },
     "nikkei225": {
       "symbol": "^N225",
-      "price": 61013.6,
-      "prevClose": 58033.11,
-      "changePct": 5.14,
+      "price": 60283.48,
+      "prevClose": 59765.96,
+      "changePct": 0.87,
       "currency": "JPY",
-      "marketTime": "2026-12-22T06:45:02.000Z"
+      "marketTime": "2026-12-23T04:19:55.000Z"
     },
     "gold": {
       "symbol": "GC=F",
-      "price": 3608.4,
+      "price": 3604.9,
       "prevClose": 3734.6,
-      "changePct": -3.38,
+      "changePct": -3.47,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:30:09.000Z"
+      "marketTime": "2026-12-23T04:24:54.000Z"
     },
     "brent": {
       "symbol": "BZ=F",
-      "price": 91.2,
+      "price": 90.75,
       "prevClose": 89.66,
-      "changePct": 1.72,
+      "changePct": 1.22,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:30:17.000Z"
+      "marketTime": "2026-12-23T04:23:44.000Z"
     },
     "usdtry": {
       "symbol": "USDTRY=X",
-      "price": 51.4619,
-      "prevClose": 51.2349,
-      "changePct": 0.44,
+      "price": 51.4746,
+      "prevClose": 51.256,
+      "changePct": 0.43,
       "currency": "TRY",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-23T04:34:57.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
-      "price": 55.1056,
-      "prevClose": 55.1724,
-      "changePct": -0.12,
+      "price": 55.0849,
+      "prevClose": 54.7533,
+      "changePct": 0.61,
       "currency": "TRY",
-      "marketTime": "2026-12-22T18:40:17.000Z"
+      "marketTime": "2026-12-23T04:34:47.000Z"
     },
     "apple": {
       "symbol": "AAPL",
-      "price": 341.84,
+      "price": 341.54,
       "prevClose": 327.68,
-      "changePct": 4.32,
+      "changePct": 4.23,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-22T21:00:01.000Z"
     },
     "msft": {
       "symbol": "MSFT",
-      "price": 458.4,
+      "price": 458.91,
       "prevClose": 422.28,
-      "changePct": 8.55,
+      "changePct": 8.67,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-22T21:00:01.000Z"
     },
     "nvda": {
       "symbol": "NVDA",
-      "price": 135.42,
+      "price": 134.93,
       "prevClose": 119.22,
-      "changePct": 13.59,
+      "changePct": 13.18,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:15.000Z"
+      "marketTime": "2026-12-22T21:00:00.000Z"
     },
     "aramco": {
       "symbol": "2222.SR",
@@ -142,27 +142,27 @@
     },
     "jpm": {
       "symbol": "JPM",
-      "price": 306.42,
+      "price": 307.5,
       "prevClose": 290.41,
-      "changePct": 5.51,
+      "changePct": 5.88,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-22T21:00:02.000Z"
     },
     "hsbc": {
       "symbol": "HSBC",
-      "price": 77.2,
+      "price": 77.32,
       "prevClose": 75.39,
-      "changePct": 2.4,
+      "changePct": 2.56,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:40:18.000Z"
+      "marketTime": "2026-12-22T21:00:03.000Z"
     },
     "db": {
       "symbol": "DB",
-      "price": 32.255,
+      "price": 32.37,
       "prevClose": 30.39,
-      "changePct": 6.14,
+      "changePct": 6.52,
       "currency": "USD",
-      "marketTime": "2026-12-22T18:39:00.000Z"
+      "marketTime": "2026-12-22T21:00:02.000Z"
     },
     "isbank": {
       "symbol": "ISCTR.IS",
