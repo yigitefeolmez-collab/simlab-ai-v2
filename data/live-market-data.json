@@ -1,16 +1,16 @@
 {
-  "fetchedAt": "2026-12-25T04:22:49.847Z",
+  "fetchedAt": "2026-12-25T12:58:09.540Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
   "quotes": {
     "bist100": {
       "symbol": "XU100.IS",
-      "price": 11094.44,
-      "prevClose": 11010,
-      "changePct": 0.77,
+      "price": 11077.83,
+      "prevClose": 11098,
+      "changePct": -0.18,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:10:11.000Z"
+      "marketTime": "2026-12-25T12:43:06.000Z"
     },
     "sp500": {
       "symbol": "^GSPC",
@@ -18,7 +18,7 @@
       "prevClose": 7196.6,
       "changePct": 3.26,
       "currency": "USD",
-      "marketTime": "2026-12-24T21:00:00.000Z"
+      "marketTime": "2026-12-24T18:41:06.000Z"
     },
     "nasdaq100": {
       "symbol": "^NDX",
@@ -38,11 +38,11 @@
     },
     "nikkei225": {
       "symbol": "^N225",
-      "price": 60168.53,
+      "price": 60245.04,
       "prevClose": 61438.76,
-      "changePct": -2.07,
+      "changePct": -1.94,
       "currency": "JPY",
-      "marketTime": "2026-12-25T04:07:45.000Z"
+      "marketTime": "2026-12-25T06:45:03.000Z"
     },
     "gold": {
       "symbol": "GC=F",
@@ -62,19 +62,19 @@
     },
     "usdtry": {
       "symbol": "USDTRY=X",
-      "price": 51.6111,
+      "price": 51.6109,
       "prevClose": 51.3191,
       "changePct": 0.57,
       "currency": "TRY",
-      "marketTime": "2026-12-25T04:22:44.000Z"
+      "marketTime": "2026-12-25T12:58:05.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
-      "price": 55.2338,
+      "price": 55.2061,
       "prevClose": 54.8708,
-      "changePct": 0.66,
+      "changePct": 0.61,
       "currency": "TRY",
-      "marketTime": "2026-12-25T04:18:11.000Z"
+      "marketTime": "2026-12-25T10:23:08.000Z"
     },
     "apple": {
       "symbol": "AAPL",
@@ -110,35 +110,35 @@
     },
     "thy": {
       "symbol": "THYAO.IS",
-      "price": 340.25,
-      "prevClose": 337.75,
-      "changePct": 0.74,
+      "price": 337.25,
+      "prevClose": 339.5,
+      "changePct": -0.66,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:36.000Z"
+      "marketTime": "2026-12-25T12:43:05.000Z"
     },
     "kchol": {
       "symbol": "KCHOL.IS",
-      "price": 180.8,
-      "prevClose": 181.1,
-      "changePct": -0.17,
+      "price": 179.9,
+      "prevClose": 181.3,
+      "changePct": -0.77,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:31.000Z"
+      "marketTime": "2026-12-25T12:43:05.000Z"
     },
     "asels": {
       "symbol": "ASELS.IS",
-      "price": 365.25,
-      "prevClose": 354.25,
-      "changePct": 3.11,
+      "price": 364.75,
+      "prevClose": 358.5,
+      "changePct": 1.74,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:53.000Z"
+      "marketTime": "2026-12-25T12:43:05.000Z"
     },
     "tuprs": {
       "symbol": "TUPRS.IS",
-      "price": 348.25,
-      "prevClose": 347.5,
-      "changePct": 0.22,
+      "price": 345.25,
+      "prevClose": 351,
+      "changePct": -1.64,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:50.000Z"
+      "marketTime": "2026-12-25T12:43:05.000Z"
     },
     "jpm": {
       "symbol": "JPM",
@@ -166,19 +166,19 @@
     },
     "isbank": {
       "symbol": "ISCTR.IS",
-      "price": 12.98,
-      "prevClose": 11.09,
-      "changePct": 17.04,
+      "price": 13.35,
+      "prevClose": 11.42,
+      "changePct": 16.9,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:48.000Z"
+      "marketTime": "2026-12-25T12:43:05.000Z"
     },
     "garanti": {
       "symbol": "GARAN.IS",
-      "price": 140.7,
-      "prevClose": 139.8,
-      "changePct": 0.64,
+      "price": 139.9,
+      "prevClose": 140.8,
+      "changePct": -0.64,
       "currency": "TRY",
-      "marketTime": "2026-12-24T15:09:40.000Z"
+      "marketTime": "2026-12-25T12:42:47.000Z"
     }
   },
   "worldBank": {
