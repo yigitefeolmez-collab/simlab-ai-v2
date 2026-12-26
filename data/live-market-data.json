@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T04:21:09.424Z",
+  "fetchedAt": "2026-12-26T12:19:55.362Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -66,7 +66,7 @@
       "prevClose": 51.3191,
       "changePct": 0.57,
       "currency": "TRY",
-      "marketTime": "2026-12-26T04:18:59.000Z"
+      "marketTime": "2026-12-26T04:31:18.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
