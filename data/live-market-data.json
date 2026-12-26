@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-25T22:25:39.942Z",
+  "fetchedAt": "2026-12-26T04:21:09.424Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -66,7 +66,7 @@
       "prevClose": 51.3191,
       "changePct": 0.57,
       "currency": "TRY",
-      "marketTime": "2026-12-25T22:00:01.000Z"
+      "marketTime": "2026-12-26T04:18:59.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
@@ -74,7 +74,7 @@
       "prevClose": 54.8708,
       "changePct": 0.63,
       "currency": "TRY",
-      "marketTime": "2026-12-25T22:23:10.000Z"
+      "marketTime": "2026-12-25T22:28:10.000Z"
     },
     "apple": {
       "symbol": "AAPL",
