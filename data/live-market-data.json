@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-27T12:34:21.821Z",
+  "fetchedAt": "2026-12-27T21:49:51.844Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -62,11 +62,11 @@
     },
     "usdtry": {
       "symbol": "USDTRY=X",
-      "price": 51.6098,
+      "price": 51.6284,
       "prevClose": 51.3191,
-      "changePct": 0.57,
+      "changePct": 0.6,
       "currency": "TRY",
-      "marketTime": "2026-12-26T04:31:18.000Z"
+      "marketTime": "2026-12-27T21:49:48.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
@@ -106,7 +106,7 @@
       "prevClose": 26.24,
       "changePct": -0.61,
       "currency": "SAR",
-      "marketTime": "2026-12-27T12:19:16.000Z"
+      "marketTime": "2026-12-27T12:19:55.000Z"
     },
     "thy": {
       "symbol": "THYAO.IS",
