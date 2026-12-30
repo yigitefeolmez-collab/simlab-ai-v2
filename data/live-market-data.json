@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T23:00:08.850Z",
+  "fetchedAt": "2026-12-30T04:43:22.628Z",
   "source": "Yahoo Finance Public Market Charts & World Bank Open Data",
   "successCount": 22,
   "totalSymbols": 22,
@@ -18,7 +18,7 @@
       "prevClose": 7349.16,
       "changePct": 0.6,
       "currency": "USD",
-      "marketTime": "2026-12-29T21:36:57.000Z"
+      "marketTime": "2026-12-29T21:00:00.000Z"
     },
     "nasdaq100": {
       "symbol": "^NDX",
@@ -38,43 +38,43 @@
     },
     "nikkei225": {
       "symbol": "^N225",
-      "price": 60755.81,
-      "prevClose": 60196.63,
-      "changePct": 0.93,
+      "price": 60985.45,
+      "prevClose": 60615.39,
+      "changePct": 0.61,
       "currency": "JPY",
-      "marketTime": "2026-12-29T06:45:02.000Z"
+      "marketTime": "2026-12-30T04:27:40.000Z"
     },
     "gold": {
       "symbol": "GC=F",
-      "price": 3556.2,
+      "price": 3557.7,
       "prevClose": 3618.6,
-      "changePct": -1.72,
+      "changePct": -1.68,
       "currency": "USD",
-      "marketTime": "2026-12-29T21:59:58.000Z"
+      "marketTime": "2026-12-30T04:32:29.000Z"
     },
     "brent": {
       "symbol": "BZ=F",
-      "price": 86.92,
+      "price": 86.1,
       "prevClose": 90.65,
-      "changePct": -4.11,
+      "changePct": -5.02,
       "currency": "USD",
-      "marketTime": "2026-12-29T21:59:56.000Z"
+      "marketTime": "2026-12-30T04:31:44.000Z"
     },
     "usdtry": {
       "symbol": "USDTRY=X",
-      "price": 51.688,
-      "prevClose": 51.4857,
-      "changePct": 0.39,
+      "price": 51.6903,
+      "prevClose": 51.6168,
+      "changePct": 0.14,
       "currency": "TRY",
-      "marketTime": "2026-12-29T23:00:05.000Z"
+      "marketTime": "2026-12-30T04:42:50.000Z"
     },
     "eurtry": {
       "symbol": "EURTRY=X",
-      "price": 54.9431,
-      "prevClose": 55.2552,
-      "changePct": -0.56,
+      "price": 55.0307,
+      "prevClose": 55.0975,
+      "changePct": -0.12,
       "currency": "TRY",
-      "marketTime": "2026-12-29T23:00:05.000Z"
+      "marketTime": "2026-12-30T04:42:37.000Z"
     },
     "apple": {
       "symbol": "AAPL",
